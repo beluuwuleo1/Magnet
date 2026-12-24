@@ -1,15 +1,21 @@
 # Magnet
 
-Magnet is a native Android AI chat client with a Material 3-inspired interface, Liquid Glass composer dock, and bring-your-own-key (BYOK) API configuration.
+Magnet is a native Android AI chat client built with Jetpack Compose. Version 0.3.0 refreshes the visual system with a restrained charcoal-and-teal palette, calmer typography, expressive rounded surfaces, and a Liquid Glass composer.
 
-## Highlights
+## Features currently implemented
 
-- Jetpack Compose UI with rounded tonal surfaces, an adaptive-feeling chat layout, navigation drawer, model selector, and connection sheet.
-- Liquid Glass composer treatment using [QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android).
-- OpenAI-compatible Chat Completions endpoint.
-- Custom API base URL, model name, and API key.
-- API key encrypted locally with Android Keystore (AES-GCM).
-- Conversation history stored locally.
+- Bring-your-own-key connection to an OpenAI-compatible `/chat/completions` endpoint.
+- Configurable API base URL and model ID.
+- Optional custom system prompt, saved locally and included with each chat request.
+- API key encrypted on-device using Android Keystore (AES-GCM).
+- Local conversation persistence.
+- Model picker and quick-start prompts.
+- Dark, high-contrast UI with a restrained teal accent and rounded tonal surfaces.
+- GitHub Actions debug APK build and GitHub Release publishing.
+
+## Design research
+
+The UI takes broad inspiration from RikkaHub's Material 3 Expressive layout, Claude's readable low-noise conversation presentation, and Perplexity's restrained charcoal/teal research aesthetic. It does not copy their logos or claim feature parity.
 
 ## Build
 
@@ -21,17 +27,23 @@ gradle assembleDebug
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## GitHub Actions
-
-Pushes to `main` and manual workflow dispatch build the debug APK, upload it as an artifact, and publish it to the GitHub Releases tab.
-
 ## Configure
 
-Open Magnet, tap the settings icon, then enter your API key, base URL, and model. Defaults are `https://api.openai.com/v1` and `gpt-4o-mini`. Other providers must expose an OpenAI-compatible `/chat/completions` endpoint.
+Open Magnet's settings and enter:
+- API key
+- API base URL (default: `https://api.openai.com/v1`)
+- Model ID (default: `gpt-4o-mini`)
+- Optional system prompt
+
+Requests are sent to the endpoint you configure. The endpoint must expose an OpenAI-compatible Chat Completions API.
+
+## Planned / not yet implemented
+
+RikkaHub is a much larger project. Features such as full multi-provider model discovery, Markdown/code/LaTeX/Mermaid rendering, file and image attachments, web search, voice, MCP and Skills, agent/workspace execution, media generation, QR import/export, and multi-conversation management are not implemented in this build. They should be added as separate tested modules rather than represented as working when they are not.
 
 ## Privacy
 
-The API key is encrypted using Android Keystore. Chat messages are stored in app-private local preferences. Prompts and keys are sent directly to the endpoint you configure. Provider privacy policies and charges are separate from Magnet.
+The API key is encrypted using Android Keystore. Chat history and settings are stored in app-private local preferences. Prompts and the API key are sent to the endpoint you configure. Provider privacy policies and charges are separate from Magnet.
 
 ## License
 
