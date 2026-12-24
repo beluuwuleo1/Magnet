@@ -150,13 +150,15 @@ class MainActivity : ComponentActivity() {
             .putString("key_data", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
     }
 
-    private fun readKey(): String? = try {
-        val iv = prefs.getString("key_iv", null) ?: return null
-        val data = prefs.getString("key_data", null) ?: return null
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, keyStoreSecret(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
-        String(cipher.doFinal(Base64.decode(data, Base64.NO_WRAP)), StandardCharsets.UTF_8)
-    } catch (_: Exception) { null }
+    private fun readKey(): String? {
+        return try {
+            val iv = prefs.getString("key_iv", null) ?: return null
+            val data = prefs.getString("key_data", null) ?: return null
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, keyStoreSecret(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
+            String(cipher.doFinal(Base64.decode(data, Base64.NO_WRAP)), StandardCharsets.UTF_8)
+        } catch (_: Exception) { null }
+    }
 }
 
 @Composable
@@ -177,8 +179,13 @@ private fun MagnetScreen(
     var settings by remember { mutableStateOf(false) }
     var drawer by remember { mutableStateOf(false) }
     var modelMenu by remember { mutableStateOf(false) }
+    var selectedModel by remember { mutableStateOf(model) }
     var error by remember { mutableStateOf<String?>(null) }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
 
+    LaunchedEffect(drawer) {
+        if (drawer) drawerState.open() else drawerState.close()
+    }
     LaunchedEffect(Unit) { lines.addAll(history()) }
     fun save() = persist(lines.toList())
     fun clearChat() { lines.clear(); save(); error = null; drawer = false }
@@ -203,7 +210,7 @@ private fun MagnetScreen(
     }
 
     ModalNavigationDrawer(
-        drawerState = rememberDrawerState(if (drawer) DrawerValue.Open else DrawerValue.Closed),
+        drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = SurfaceA,
@@ -244,12 +251,12 @@ private fun MagnetScreen(
                                 .padding(horizontal = 15.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(model, color = MainText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(selectedModel, color = MainText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Icon(Icons.Rounded.ArrowDropDown, null, tint = SoftText, modifier = Modifier.size(18.dp))
                         }
                         DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {
                             listOf("gpt-4o-mini", "gpt-4o", "o3-mini").forEach { option ->
-                                DropdownMenuItem(text = { Text(option) }, onClick = { modelMenu = false })
+                                DropdownMenuItem(text = { Text(option) }, onClick = { selectedModel = option; saveConnection(readKey().orEmpty(), endpoint, option); modelMenu = false })
                             }
                         }
                     }
@@ -291,9 +298,9 @@ private fun MagnetScreen(
 
     if (settings) {
         ConnectionSheet(
-            initialKey = readKey().orEmpty(), initialEndpoint = endpoint, initialModel = model,
+            initialKey = readKey().orEmpty(), initialEndpoint = endpoint, initialModel = selectedModel,
             onClose = { settings = false },
-            onSave = { k, u, m -> saveConnection(k, u, m); settings = false }
+            onSave = { k, u, m -> saveConnection(k, u, m); selectedModel = m; settings = false }
         )
     }
 }
