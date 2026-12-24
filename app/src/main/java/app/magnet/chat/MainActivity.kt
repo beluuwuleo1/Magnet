@@ -315,14 +315,16 @@ class MainActivity : Activity() {
             .putString("key_data", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
     }
 
-    private fun readApiKey(): String? = try {
-        val iv = prefs.getString("key_iv", null) ?: return null
-        val data = prefs.getString("key_data", null) ?: return null
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(),
-            javax.crypto.spec.GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
-        String(cipher.doFinal(Base64.decode(data, Base64.NO_WRAP)), StandardCharsets.UTF_8)
-    } catch (_: Exception) { null }
+    private fun readApiKey(): String? {
+        return try {
+            val iv = prefs.getString("key_iv", null) ?: return null
+            val data = prefs.getString("key_data", null) ?: return null
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, secretKey(),
+                javax.crypto.spec.GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
+            String(cipher.doFinal(Base64.decode(data, Base64.NO_WRAP)), StandardCharsets.UTF_8)
+        } catch (_: Exception) { null }
+    }
 
     override fun onDestroy() {
         worker.shutdownNow()
