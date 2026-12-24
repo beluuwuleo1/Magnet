@@ -35,10 +35,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          TAG="v0.2.0"
-          NOTES="Magnet 0.2.0 redesigned Compose UI debug APK. Bring your own OpenAI-compatible API key in Settings."
+          TAG="v0.3.0"
+          NOTES="Magnet 0.3.0 premium visual refresh, custom system prompt, and BYOK chat."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" "$APK" --title "Magnet v0.2.0" --notes "$NOTES"
+            gh release create "$TAG" "$APK" --title "Magnet v0.3.0" --notes "$NOTES"
           fi
