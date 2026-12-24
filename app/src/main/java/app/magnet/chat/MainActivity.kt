@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.TRANSPARENT
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
         setContent {
+            var configuredPrompt by remember { mutableStateOf(prefs.getString("system_prompt", "") ?: "") }
             val colors = darkColorScheme(
                 primary = Lilac, onPrimary = Color(0xFF10231D),
                 background = Bg, surface = SurfaceA, surfaceVariant = SurfaceB,
@@ -76,11 +77,12 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = colors) {
                 MagnetScreen(
                     readKey = { readKey() },
-                    saveConnection = { key, url, model, systemPrompt ->
+                    saveConnection = { key, url, model, prompt ->
                         if (key.isNotBlank()) saveKey(key)
-                        prefs.edit().putString("endpoint", url.trimEnd('/')).putString("model", model).putString("system_prompt", systemPrompt).apply()
+                        configuredPrompt = prompt
+                        prefs.edit().putString("endpoint", url.trimEnd('/')).putString("model", model).putString("system_prompt", prompt).apply()
                     },
-                    systemPrompt = prefs.getString("system_prompt", "") ?: "", 
+                    systemPrompt = configuredPrompt, 
                     endpoint = prefs.getString("endpoint", "https://api.openai.com/v1") ?: "https://api.openai.com/v1",
                     model = prefs.getString("model", "gpt-4o-mini") ?: "gpt-4o-mini",
                     history = { readHistory() },
