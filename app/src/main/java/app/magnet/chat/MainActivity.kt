@@ -50,13 +50,13 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-private val Bg = Color(0xFF111318)
-private val SurfaceA = Color(0xFF1D1F27)
-private val SurfaceB = Color(0xFF292B35)
-private val MainText = Color(0xFFF3F0F8)
-private val SoftText = Color(0xFFAAA8B6)
-private val Lilac = Color(0xFFB9A7FF)
-private val UserBubble = Color(0xFF38334A)
+private val Bg = Color(0xFF101614)
+private val SurfaceA = Color(0xFF1B2421)
+private val SurfaceB = Color(0xFF26332F)
+private val MainText = Color(0xFFF2F5F3)
+private val SoftText = Color(0xFFA5B2AC)
+private val Lilac = Color(0xFF8ED8C5)
+private val UserBubble = Color(0xFF203B34)
 
 private data class ChatLine(val role: String, val text: String, val id: Long = System.nanoTime())
 
@@ -69,17 +69,18 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
         setContent {
             val colors = darkColorScheme(
-                primary = Lilac, onPrimary = Color(0xFF261E40),
+                primary = Lilac, onPrimary = Color(0xFF10231D),
                 background = Bg, surface = SurfaceA, surfaceVariant = SurfaceB,
                 onBackground = MainText, onSurface = MainText, onSurfaceVariant = SoftText
             )
             MaterialTheme(colorScheme = colors) {
                 MagnetScreen(
                     readKey = { readKey() },
-                    saveConnection = { key, url, model ->
+                    saveConnection = { key, url, model, systemPrompt ->
                         if (key.isNotBlank()) saveKey(key)
-                        prefs.edit().putString("endpoint", url.trimEnd('/')).putString("model", model).apply()
+                        prefs.edit().putString("endpoint", url.trimEnd('/')).putString("model", model).putString("system_prompt", systemPrompt).apply()
                     },
+                    systemPrompt = prefs.getString("system_prompt", "") ?: "", 
                     endpoint = prefs.getString("endpoint", "https://api.openai.com/v1") ?: "https://api.openai.com/v1",
                     model = prefs.getString("model", "gpt-4o-mini") ?: "gpt-4o-mini",
                     history = { readHistory() },
@@ -109,6 +110,8 @@ class MainActivity : ComponentActivity() {
         val base = (prefs.getString("endpoint", "https://api.openai.com/v1") ?: "").trimEnd('/')
         val model = prefs.getString("model", "gpt-4o-mini") ?: "gpt-4o-mini"
         val messages = JSONArray()
+        val systemPrompt = prefs.getString("system_prompt", "")?.trim().orEmpty()
+        if (systemPrompt.isNotBlank()) messages.put(JSONObject().put("role", "system").put("content", systemPrompt))
         lines.forEach { messages.put(JSONObject().put("role", it.role).put("content", it.text)) }
         val payload = JSONObject().put("model", model).put("messages", messages).put("stream", false)
         val c = URL("$base/chat/completions").openConnection() as HttpURLConnection
@@ -164,8 +167,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MagnetScreen(
     readKey: () -> String?,
-    saveConnection: (String, String, String) -> Unit,
+    saveConnection: (String, String, String, String) -> Unit,
     endpoint: String,
+    systemPrompt: String,
     model: String,
     history: () -> List<ChatLine>,
     persist: (List<ChatLine>) -> Unit,
@@ -238,7 +242,7 @@ private fun MagnetScreen(
             }
         }
     ) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1C1A28), Bg, Color(0xFF101116))))) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17211E), Bg, Color(0xFF0D1210))))) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
@@ -256,7 +260,7 @@ private fun MagnetScreen(
                         }
                         DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {
                             listOf("gpt-4o-mini", "gpt-4o", "o3-mini").forEach { option ->
-                                DropdownMenuItem(text = { Text(option) }, onClick = { selectedModel = option; saveConnection(readKey().orEmpty(), endpoint, option); modelMenu = false })
+                                DropdownMenuItem(text = { Text(option) }, onClick = { selectedModel = option; saveConnection(readKey().orEmpty(), endpoint, option, systemPrompt); modelMenu = false })
                             }
                         }
                     }
@@ -298,9 +302,9 @@ private fun MagnetScreen(
 
     if (settings) {
         ConnectionSheet(
-            initialKey = readKey().orEmpty(), initialEndpoint = endpoint, initialModel = selectedModel,
+            initialKey = readKey().orEmpty(), initialEndpoint = endpoint, initialModel = selectedModel, initialSystemPrompt = systemPrompt,
             onClose = { settings = false },
-            onSave = { k, u, m -> saveConnection(k, u, m); selectedModel = m; settings = false }
+            onSave = { k, u, m, p -> saveConnection(k, u, m, p); selectedModel = m; settings = false }
         )
     }
 }
@@ -322,7 +326,7 @@ private fun Welcome(modifier: Modifier, onSuggestion: (String) -> Unit) {
     Column(modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.Center) {
         Box(
             Modifier.size(58.dp).clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Lilac, Color(0xFF6752B5)))),
+                .background(Brush.linearGradient(listOf(Lilac, Color(0xFF397D6C)))),
             contentAlignment = Alignment.Center
         ) { Text("◈", color = Color(0xFF261E40), fontSize = 30.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(22.dp))
@@ -358,7 +362,7 @@ private fun MessageBubble(line: ChatLine) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
         if (!user) {
             Box(Modifier.size(30.dp).clip(RoundedCornerShape(11.dp))
-                .background(Brush.linearGradient(listOf(Lilac, Color(0xFF6853B7))),
+                .background(Brush.linearGradient(listOf(Lilac, Color(0xFF397D6C))),
                     CircleShape), contentAlignment = Alignment.Center) {
                 Text("◈", color = Color(0xFF261E40), fontWeight = FontWeight.Bold)
             }
@@ -388,14 +392,14 @@ private fun Composer(value: String, onValue: (String) -> Unit, onSend: () -> Uni
                     blurAmount = 0.085f
                     saturation = 145f
                     aberrationIntensity = 1.1f
-                    setGlassTint(android.graphics.Color.rgb(38, 38, 51), 0.45f)
+                    setGlassTint(android.graphics.Color.rgb(27, 36, 33), 0.45f)
                 }
             },
             modifier = Modifier.matchParentSize()
         )
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp))
-                .background(Color(0xB322222D))
+                .background(Color(0xD91B2421))
                 .border(1.dp, Color(0x35FFFFFF), RoundedCornerShape(27.dp))
                 .padding(horizontal = 15.dp, vertical = 10.dp)
         ) {
@@ -423,7 +427,7 @@ private fun Composer(value: String, onValue: (String) -> Unit, onSend: () -> Uni
                 IconButton(
                     onClick = onSend, enabled = enabled && value.isNotBlank(),
                     modifier = Modifier.size(39.dp).clip(CircleShape)
-                        .background(if (enabled && value.isNotBlank()) Lilac else Color(0xFF45424F))
+                        .background(if (enabled && value.isNotBlank()) Lilac else Color(0xFF40524B))
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Send, null, tint = Color(0xFF261E40), modifier = Modifier.size(19.dp))
                 }
@@ -435,12 +439,13 @@ private fun Composer(value: String, onValue: (String) -> Unit, onSend: () -> Uni
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ConnectionSheet(
-    initialKey: String, initialEndpoint: String, initialModel: String,
-    onClose: () -> Unit, onSave: (String, String, String) -> Unit
+    initialKey: String, initialEndpoint: String, initialModel: String, initialSystemPrompt: String,
+    onClose: () -> Unit, onSave: (String, String, String, String) -> Unit
 ) {
     var key by remember { mutableStateOf(initialKey) }
     var url by remember { mutableStateOf(initialEndpoint) }
     var model by remember { mutableStateOf(initialModel) }
+    var systemPrompt by remember { mutableStateOf(initialSystemPrompt) }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = SurfaceA, contentColor = MainText) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 28.dp)) {
             Text("Connection", fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
@@ -463,9 +468,15 @@ private fun ConnectionSheet(
             Spacer(Modifier.height(7.dp))
             OutlinedTextField(value = model, onValueChange = { model = it }, modifier = Modifier.fillMaxWidth(),
                 singleLine = true, shape = RoundedCornerShape(17.dp))
+            Spacer(Modifier.height(17.dp))
+            Text("SYSTEM PROMPT", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+            Spacer(Modifier.height(7.dp))
+            OutlinedTextField(value = systemPrompt, onValueChange = { systemPrompt = it }, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Give the assistant custom instructions (optional)") }, minLines = 3, maxLines = 5,
+                shape = RoundedCornerShape(17.dp))
             Spacer(Modifier.height(22.dp))
             Button(
-                onClick = { onSave(key, url, model) }, modifier = Modifier.fillMaxWidth().height(54.dp),
+                onClick = { onSave(key, url, model, systemPrompt) }, modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Lilac, contentColor = Color(0xFF261E40))
             ) { Text("Save connection", fontWeight = FontWeight.Bold) }
