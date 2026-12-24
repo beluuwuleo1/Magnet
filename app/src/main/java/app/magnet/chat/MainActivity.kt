@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -333,8 +334,8 @@ private fun Welcome(modifier: Modifier, onSuggestion: (String) -> Unit) {
         ) { Text("◈", color = Color(0xFF261E40), fontSize = 30.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(22.dp))
         Text("Good to see you.", color = SoftText, fontSize = 16.sp)
-        Text("What can I help\nwith today?", color = MainText, fontSize = 34.sp,
-            lineHeight = 39.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp)
+        Text("What can I help\nwith today?", color = MainText, fontSize = 35.sp, fontFamily = FontFamily.Serif,
+            lineHeight = 41.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.7).sp)
         Spacer(Modifier.height(12.dp))
         Text("Ask anything. Explore ideas. Make something useful.",
             color = SoftText, fontSize = 14.sp, lineHeight = 20.sp)
