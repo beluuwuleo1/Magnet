@@ -1,0 +1,19 @@
+<resources>
+    <string name="deck_code">Code</string>
+    <string name="deck_studio">Studio</string>
+    <string name="deck_debug">Reproduce and fix a bug</string>
+    <string name="deck_tests">Add and run tests</string>
+    <string name="deck_refactor">Simplify code and check behavior</string>
+    <string name="deck_explain">Trace the code without editing</string>
+    <string name="deck_target">File or task</string>
+    <string name="deck_tools">Developer tools</string>
+    <string name="deck_intro">Insert at an empty shell prompt. Press Enter to run.</string>
+    <string name="deck_auth">Use a trusted machine with agy installed, including via SSH. Open the link printed by agy in a browser and paste the Google code only into its prompt. Use /logout inside agy to disconnect.</string>
+    <string name="deck_login">Sign in with Google</string>
+    <string name="deck_docs">Installation guide</string>
+    <string name="deck_browser">No browser available</string>
+    <string name="deck_check">Check SSH tools</string>
+    <string name="deck_git">Working tree</string>
+    <string name="deck_diff">Check patch whitespace</string>
+    <string name="deck_log">Recent commits</string>
+</resources>

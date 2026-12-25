@@ -1,0 +1,5 @@
+# Aether Black — mobile redesign
+
+Reference: user screenshots. Pure black Studio dark canvas, neutral gray rounded surfaces, restrained glass blur/refraction on chrome, two-row composer, flat grouped settings with fixed bottom search, full-screen navigation and saved chats. Discord and the default starter grid removed from the empty chat. The More tab opens a searchable two-column feature grid; each tile connects to a real existing route or settings page. Agent library is full-screen with search, create, edit, duplicate and delete; selected agent identity remains visible in chat. Tile and dock presses use short spring feedback and animated selection colors. Code retains a separate quick tab. Real-time code, task states, SSH whole-server scope and existing integrations retained. No Dot service or autonomous cloud functionality is added. No simulated features or fake progress. User-selected palette and wallpaper are respected.
+
+No new APK, compilation or device UI verification for this revision. Preserve signing key and existing release.

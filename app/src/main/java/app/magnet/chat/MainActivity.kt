@@ -1,491 +1,331 @@
 package app.magnet.chat
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
-import android.util.Base64
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import androidx.activity.ComponentActivity
+import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import app.magnet.chat.ui.common.BiometricAuth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.example.liquidglass.LiquidGlassView
-import kotlinx.coroutines.Dispatchers
+import androidx.core.content.ContextCompat
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.magnet.chat.data.AppSettings
+import app.magnet.chat.data.ScreenshotPolicy
+import app.magnet.chat.data.update.UpdateIntents
+import app.magnet.chat.ui.AppNav
+import app.magnet.chat.ui.common.RefreshRate
+import app.magnet.chat.ui.theme.AetherTheme
+import app.magnet.chat.ui.update.UpdateDialog
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.nio.charset.StandardCharsets
-import java.security.KeyStore
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
+import java.io.File
+import app.magnet.chat.ui.common.Button
 
-private val Bg = Color(0xFF101614)
-private val SurfaceA = Color(0xFF1B2421)
-private val SurfaceB = Color(0xFF26332F)
-private val MainText = Color(0xFFF2F5F3)
-private val SoftText = Color(0xFFA5B2AC)
-private val Lilac = Color(0xFF8ED8C5)
-private val UserBubble = Color(0xFF203B34)
+class MainActivity : AppCompatActivity() {
 
-private data class ChatLine(val role: String, val text: String, val id: Long = System.nanoTime())
+    private lateinit var container: AppContainer
+    private var isUnlocked by mutableStateOf(false)
+    private var promptShownThisResume by mutableStateOf(false)
 
-class MainActivity : ComponentActivity() {
-    private val prefs by lazy { getSharedPreferences("magnet_local", MODE_PRIVATE) }
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        setContent {
-            var configuredPrompt by remember { mutableStateOf(prefs.getString("system_prompt", "") ?: "") }
-            val colors = darkColorScheme(
-                primary = Lilac, onPrimary = Color(0xFF10231D),
-                background = Bg, surface = SurfaceA, surfaceVariant = SurfaceB,
-                onBackground = MainText, onSurface = MainText, onSurfaceVariant = SoftText
+        val languageTags = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val canonicalTags = app.magnet.chat.ui.settings.canonicalAppLanguageTags(languageTags)
+        if (canonicalTags != languageTags) {
+            androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                androidx.core.os.LocaleListCompat.forLanguageTags(canonicalTags),
             )
-            MaterialTheme(colorScheme = colors) {
-                MagnetScreen(
-                    readKey = { readKey() },
-                    saveConnection = { key, url, model, prompt ->
-                        if (key.isNotBlank()) saveKey(key)
-                        configuredPrompt = prompt
-                        prefs.edit().putString("endpoint", url.trimEnd('/')).putString("model", model).putString("system_prompt", prompt).apply()
+        }
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        container = (application as AetherApp).container
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                kotlinx.coroutines.delay(2_000)
+                container.updates.checkOnForeground()
+            }
+        }
+
+        lifecycleScope.launch {
+            if (container.settings.settings.first().notificationsEnabled && Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        // Open the chat a run-result notification points at, and catch the
+        // MCP OAuth redirect when this activity is freshly created for it.
+        handleSessionIntent(intent)
+        handleMcpOAuth(intent)
+        if (savedInstanceState == null) handleShareIntent(intent)
+
+        setContent {
+            val settings by container.settings.settings
+                .collectAsStateWithLifecycle(initialValue = null)
+            val currentSettings = settings ?: return@setContent
+
+            AetherTheme(
+                themeMode = currentSettings.themeMode,
+                dynamicColor = currentSettings.dynamicColor,
+                progressBarStyle = currentSettings.progressBarStyle,
+                colorPalette = currentSettings.colorPalette,
+                customPalette = currentSettings.customPalettes.firstOrNull { it.id == currentSettings.activeCustomPaletteId }
+                    .takeUnless { currentSettings.dynamicColor || currentSettings.aetherCanvas.adaptColors },
+                canvasSeed = currentSettings.aetherCanvas.takeIf { it.adaptColors && app.magnet.chat.data.AetherCanvasStore.image(this, it.imageId) != null }?.seed,
+                glassEnabled = currentSettings.aetherGlassEnabled,
+                liquidGlass = currentSettings.aetherLiquidGlass,
+                glassTransparency = currentSettings.aetherGlassTransparency,
+                motionBlurEnabled = currentSettings.motionBlurEnabled,
+                motionBlurIntensity = currentSettings.motionBlurIntensity,
+                chatLayout = currentSettings.chatLayout,
+            ) {
+                // Biometric lock prompt on start / when enabled.
+                LaunchedEffect(currentSettings.biometricLockEnabled) {
+                    if (!currentSettings.biometricLockEnabled) {
+                        isUnlocked = true
+                    } else if (!isUnlocked) {
+                        promptBiometricUnlock()
+                    }
+                }
+
+                // Screenshots and the recents preview are blocked app wide unless
+                // the user allows them, and always blocked while a key or token
+                // is on screen (SecureScreenEffect / SecureDialogEffect).
+                val credentialScreen by container.screenshotPolicy.credentialScreenVisible
+                    .collectAsStateWithLifecycle()
+                LaunchedEffect(currentSettings.allowScreenshots, credentialScreen) {
+                    if (ScreenshotPolicy.blocked(currentSettings.allowScreenshots, credentialScreen)) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                }
+
+                if (currentSettings.biometricLockEnabled && !isUnlocked) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(24.dp),
+                        ) {
+                            Icon(
+                                Icons.Outlined.Lock,
+                                contentDescription = "App Locked",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(64.dp),
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                getString(R.string.ui_aether_is_locked),
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                getString(R.string.ui_unlock_with_biometric_or_device_credentials_to),
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(24.dp))
+                            Button(onClick = { promptBiometricUnlock() }) {
+                                Icon(Icons.Outlined.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.size(8.dp))
+                                Text(getString(R.string.ui_unlock))
+                            }
+                        }
+                    }
+                } else {
+                    androidx.compose.runtime.DisposableEffect(Unit) {
+                        val host = window.decorView as android.view.ViewGroup
+                        container.browser.bindReadCaptureHost(host)
+                        onDispose { container.browser.unbindReadCaptureHost(host) }
+                    }
+                    AppNav(container)
+                    app.magnet.chat.ui.common.StorageAccessPrompt()
+                }
+
+                // The one global update dialog, above everything else.
+                val step by container.updates.step.collectAsStateWithLifecycle()
+                UpdateDialog(
+                    step = step,
+                    onDismiss = { container.updates.dismiss() },
+                    onUpdate = {
+                        val s = container.updates.step.value
+                        val release = when (s) {
+                            is app.magnet.chat.data.update.UpdateManager.Step.Available -> s.release
+                            is app.magnet.chat.data.update.UpdateManager.Step.Error -> s.release
+                            else -> null
+                        }
+                        if (release != null) {
+                            kotlinx.coroutines.MainScope().launch {
+                                container.updates.startUpdate(
+                                    release,
+                                    onOpenSystemInstaller = { apk ->
+                                        UpdateIntents.installApk(this@MainActivity, apk)
+                                    },
+                                    onOpenUnknownSourcesSettings = {
+                                        UpdateIntents.openUnknownSourcesSettings(this@MainActivity)
+                                    },
+                                )
+                            }
+                        } else {
+                            // Error without release context = check failure; retry the check.
+                            kotlinx.coroutines.MainScope().launch { container.updates.check(manual = true) }
+                        }
                     },
-                    systemPrompt = configuredPrompt, 
-                    endpoint = prefs.getString("endpoint", "https://api.openai.com/v1") ?: "https://api.openai.com/v1",
-                    model = prefs.getString("model", "gpt-4o-mini") ?: "gpt-4o-mini",
-                    history = { readHistory() },
-                    persist = { writeHistory(it) },
-                    complete = { callApi(it) }
+                    onOpenSystemInstaller = { apk: File -> UpdateIntents.installApk(this, apk) },
+                    onOpenUnknownSources = { UpdateIntents.openUnknownSourcesSettings(this) },
                 )
             }
         }
     }
 
-    private fun readHistory(): List<ChatLine> = try {
-        val arr = JSONArray(prefs.getString("conversation", "[]"))
-        (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            ChatLine(o.optString("role"), o.optString("content"), i.toLong())
-        }
-    } catch (_: Exception) { emptyList() }
-
-    private fun writeHistory(lines: List<ChatLine>) {
-        val arr = JSONArray()
-        lines.forEach { arr.put(JSONObject().put("role", it.role).put("content", it.text)) }
-        prefs.edit().putString("conversation", arr.toString()).apply()
+    /**
+     * A window that states no refresh rate preference is often pinned to
+     * 60 Hz by the vendor's policy, so ask for the fastest mode the screen has.
+     */
+    private fun requestFastestRefreshRate() {
+        val modeId = RefreshRate.fastestModeId(this)
+        if (window.attributes.preferredDisplayModeId == modeId) return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = modeId }
     }
 
-    private fun callApi(lines: List<ChatLine>): String {
-        val key = readKey() ?: error("Add an API key in Settings first.")
-        val base = (prefs.getString("endpoint", "https://api.openai.com/v1") ?: "").trimEnd('/')
-        val model = prefs.getString("model", "gpt-4o-mini") ?: "gpt-4o-mini"
-        val messages = JSONArray()
-        val systemPrompt = prefs.getString("system_prompt", "")?.trim().orEmpty()
-        if (systemPrompt.isNotBlank()) messages.put(JSONObject().put("role", "system").put("content", systemPrompt))
-        lines.forEach { messages.put(JSONObject().put("role", it.role).put("content", it.text)) }
-        val payload = JSONObject().put("model", model).put("messages", messages).put("stream", false)
-        val c = URL("$base/chat/completions").openConnection() as HttpURLConnection
-        c.requestMethod = "POST"
-        c.connectTimeout = 20000
-        c.readTimeout = 90000
-        c.doOutput = true
-        c.setRequestProperty("Authorization", "Bearer $key")
-        c.setRequestProperty("Content-Type", "application/json")
-        c.outputStream.use { it.write(payload.toString().toByteArray(StandardCharsets.UTF_8)) }
-        val code = c.responseCode
-        val stream = if (code in 200..299) c.inputStream else c.errorStream
-        val body = stream.bufferedReader().use { it.readText() }
-        c.disconnect()
-        if (code !in 200..299) {
-            val detail = try { JSONObject(body).optJSONObject("error")?.optString("message") ?: body } catch (_: Exception) { body }
-            error("API $code: $detail")
-        }
-        return JSONObject(body).getJSONArray("choices").getJSONObject(0)
-            .getJSONObject("message").optString("content", "No response returned.")
+    private var lastPausedTimestamp: Long = 0L
+
+    override fun onStart() {
+        super.onStart()
+        container.nineRouter.onAppOpen()
     }
 
-    private fun keyStoreSecret(): SecretKey {
-        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (store.getKey("magnet_api_key", null) as? SecretKey)?.let { return it }
-        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        gen.init(KeyGenParameterSpec.Builder(
-            "magnet_api_key", KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
-        return gen.generateKey()
+    override fun onPause() {
+        container.browser.unbindReadCaptureHost(window.decorView as android.view.ViewGroup)
+        super.onPause()
+        lastPausedTimestamp = System.currentTimeMillis()
     }
 
-    private fun saveKey(value: String) {
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, keyStoreSecret())
-        val encrypted = cipher.doFinal(value.toByteArray(StandardCharsets.UTF_8))
-        prefs.edit().putString("key_iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
-            .putString("key_data", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
-    }
-
-    private fun readKey(): String? {
-        return try {
-            val iv = prefs.getString("key_iv", null) ?: return null
-            val data = prefs.getString("key_data", null) ?: return null
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, keyStoreSecret(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
-            String(cipher.doFinal(Base64.decode(data, Base64.NO_WRAP)), StandardCharsets.UTF_8)
-        } catch (_: Exception) { null }
-    }
-}
-
-@Composable
-private fun MagnetScreen(
-    readKey: () -> String?,
-    saveConnection: (String, String, String, String) -> Unit,
-    endpoint: String,
-    systemPrompt: String,
-    model: String,
-    history: () -> List<ChatLine>,
-    persist: (List<ChatLine>) -> Unit,
-    complete: (List<ChatLine>) -> String
-) {
-    val scope = rememberCoroutineScope()
-    val lines = remember { mutableStateListOf<ChatLine>() }
-    val listState = rememberLazyListState()
-    var prompt by remember { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
-    var settings by remember { mutableStateOf(false) }
-    var drawer by remember { mutableStateOf(false) }
-    var modelMenu by remember { mutableStateOf(false) }
-    var selectedModel by remember { mutableStateOf(model) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-
-    LaunchedEffect(drawer) {
-        if (drawer) drawerState.open() else drawerState.close()
-    }
-    LaunchedEffect(Unit) { lines.addAll(history()) }
-    fun save() = persist(lines.toList())
-    fun clearChat() { lines.clear(); save(); error = null; drawer = false }
-    fun send(text: String) {
-        val msg = text.trim()
-        if (msg.isEmpty() || sending) return
-        if (readKey().isNullOrBlank()) { settings = true; error = "Add your API key to start chatting."; return }
-        lines.add(ChatLine("user", msg))
-        save()
-        prompt = ""
-        sending = true
-        error = null
-        scope.launch {
-            try {
-                val result = withContext(Dispatchers.IO) { complete(lines.toList()) }
-                lines.add(ChatLine("assistant", result))
-                save()
-            } catch (e: Exception) {
-                error = e.message ?: "Something went wrong."
-            } finally { sending = false }
-        }
-    }
-
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = SurfaceA,
-                drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
-            ) {
-                Column(Modifier.fillMaxSize().padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("◈", color = Lilac, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(10.dp))
-                        Text("Magnet", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    override fun onResume() {
+        super.onResume()
+        requestFastestRefreshRate()
+        app.magnet.chat.data.env.adb.WirelessAdbService.resume(this)
+        container.shizuku.refresh()
+        container.dhizuku.refresh()
+        promptShownThisResume = false
+        if (isUnlocked && lastPausedTimestamp > 0L) {
+            // Read the persisted settings off the main thread. A blocking first()
+            // here used to stall onResume on the datastore's first read.
+            lifecycleScope.launch {
+                val settings = runCatching { container.settings.settings.first() }.getOrNull()
+                if (settings != null && settings.biometricLockEnabled) {
+                    val timeoutMillis = settings.biometricLockTimeoutMinutes * 60 * 1000L
+                    val elapsed = System.currentTimeMillis() - lastPausedTimestamp
+                    if (elapsed >= timeoutMillis) {
+                        isUnlocked = false
+                        promptBiometricUnlock()
                     }
-                    Spacer(Modifier.height(25.dp))
-                    DrawerItem("＋", "New chat") { clearChat() }
-                    DrawerItem("⚙", "Connection settings") { drawer = false; settings = true }
-                    Spacer(Modifier.height(28.dp))
-                    Text("RECENTS", color = SoftText, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(10.dp))
-                    if (lines.isEmpty()) Text("Your conversations will appear here.", color = SoftText, fontSize = 13.sp)
-                    else Text(lines.firstOrNull { it.role == "user" }?.text ?: "Current chat",
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(SurfaceB).padding(14.dp),
-                        color = MainText, maxLines = 2, fontSize = 14.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text("Bring your own AI provider", color = SoftText, fontSize = 12.sp)
                 }
             }
         }
-    ) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17211E), Bg, Color(0xFF0D1210))))) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = { drawer = true }) { Icon(Icons.Rounded.Menu, "Menu", tint = MainText) }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        Row(
-                            Modifier.clip(CircleShape).background(SurfaceB).clickable { modelMenu = true }
-                                .padding(horizontal = 15.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(selectedModel, color = MainText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.Rounded.ArrowDropDown, null, tint = SoftText, modifier = Modifier.size(18.dp))
-                        }
-                        DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {
-                            listOf("gpt-4o-mini", "gpt-4o", "o3-mini").forEach { option ->
-                                DropdownMenuItem(text = { Text(option) }, onClick = { selectedModel = option; saveConnection(readKey().orEmpty(), endpoint, option, systemPrompt); modelMenu = false })
-                            }
-                        }
-                    }
-                    IconButton(onClick = { clearChat() }) { Icon(Icons.Rounded.Add, "New chat", tint = MainText) }
-                    IconButton(onClick = { settings = true }) { Icon(Icons.Rounded.Tune, "Settings", tint = MainText) }
-                }
-
-                if (lines.isEmpty()) {
-                    Welcome(Modifier.weight(1f).fillMaxWidth(), ::send)
-                } else {
-                    LazyColumn(
-                        Modifier.weight(1f).fillMaxWidth(),
-                        state = listState,
-                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(18.dp)
-                    ) {
-                        items(lines, key = { it.id }) { MessageBubble(it) }
-                        if (sending) item {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(Modifier.size(17.dp), color = Lilac, strokeWidth = 2.dp)
-                                Spacer(Modifier.width(10.dp))
-                                Text("Thinking…", color = SoftText, fontSize = 13.sp)
-                            }
-                        }
-                    }
-                    LaunchedEffect(lines.size, sending) {
-                        if (lines.isNotEmpty()) listState.animateScrollToItem(lines.lastIndex)
-                    }
-                }
-                AnimatedVisibility(error != null) {
-                    Text(error.orEmpty(), Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 5.dp),
-                        color = Color(0xFFFFB4AB), fontSize = 12.sp)
-                }
-                Composer(value = prompt, onValue = { prompt = it }, onSend = { send(prompt) }, enabled = !sending)
-                Spacer(Modifier.height(8.dp))
-            }
-        }
+        if (isUnlocked) container.browser.bindReadCaptureHost(window.decorView as android.view.ViewGroup)
     }
 
-    if (settings) {
-        ConnectionSheet(
-            initialKey = readKey().orEmpty(), initialEndpoint = endpoint, initialModel = selectedModel, initialSystemPrompt = systemPrompt,
-            onClose = { settings = false },
-            onSave = { k, u, m, p -> saveConnection(k, u, m, p); selectedModel = m; settings = false }
-        )
-    }
-}
-
-@Composable
-private fun DrawerItem(icon: String, title: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(icon, color = Lilac, fontSize = 20.sp, modifier = Modifier.width(38.dp))
-        Text(title, color = MainText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun Welcome(modifier: Modifier, onSuggestion: (String) -> Unit) {
-    Column(modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.Center) {
-        Box(
-            Modifier.size(58.dp).clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Lilac, Color(0xFF397D6C)))),
-            contentAlignment = Alignment.Center
-        ) { Text("◈", color = Color(0xFF261E40), fontSize = 30.sp, fontWeight = FontWeight.Bold) }
-        Spacer(Modifier.height(22.dp))
-        Text("Good to see you.", color = SoftText, fontSize = 16.sp)
-        Text("What can I help\nwith today?", color = MainText, fontSize = 35.sp, fontFamily = FontFamily.Serif,
-            lineHeight = 41.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.7).sp)
-        Spacer(Modifier.height(12.dp))
-        Text("Ask anything. Explore ideas. Make something useful.",
-            color = SoftText, fontSize = 14.sp, lineHeight = 20.sp)
-        Spacer(Modifier.height(28.dp))
-        Text("GET STARTED", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-        Spacer(Modifier.height(12.dp))
-        listOf("Explain a difficult topic simply", "Help me brainstorm an idea", "Write or improve some code")
-            .forEachIndexed { i, label ->
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(17.dp))
-                        .background(SurfaceA).clickable { onSuggestion(label) }
-                        .padding(horizontal = 15.dp, vertical = 15.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(listOf("✳", "⌘", "⌁")[i], color = Lilac, fontSize = 18.sp)
-                    Spacer(Modifier.width(13.dp))
-                    Text(label, Modifier.weight(1f), color = MainText, fontSize = 13.sp)
-                    Text("↗", color = SoftText, fontSize = 16.sp)
-                }
-            }
-    }
-}
-
-@Composable
-private fun MessageBubble(line: ChatLine) {
-    val user = line.role == "user"
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
-        if (!user) {
-            Box(Modifier.size(30.dp).clip(RoundedCornerShape(11.dp))
-                .background(Brush.linearGradient(listOf(Lilac, Color(0xFF397D6C))),
-                    CircleShape), contentAlignment = Alignment.Center) {
-                Text("◈", color = Color(0xFF261E40), fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.width(10.dp))
-        }
-        Column(
-            Modifier.widthIn(max = 310.dp)
-                .clip(RoundedCornerShape(topStart = if (user) 22.dp else 7.dp,
-                    topEnd = if (user) 7.dp else 22.dp, bottomEnd = 22.dp, bottomStart = 22.dp))
-                .background(if (user) UserBubble else Color.Transparent)
-                .padding(horizontal = if (user) 16.dp else 0.dp, vertical = if (user) 12.dp else 2.dp)
-        ) {
-            if (!user) Text("MAGNET", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            Text(line.text, color = MainText, fontSize = 15.sp, lineHeight = 23.sp)
-        }
-    }
-}
-
-@Composable
-private fun Composer(value: String, onValue: (String) -> Unit, onSend: () -> Unit, enabled: Boolean) {
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-        AndroidView(
-            factory = { ctx ->
-                LiquidGlassView(ctx).apply {
-                    enableDynamicBackground = true
-                    cornerRadius = ctx.resources.displayMetrics.density * 27f
-                    blurAmount = 0.085f
-                    saturation = 145f
-                    aberrationIntensity = 1.1f
-                    setGlassTint(android.graphics.Color.rgb(27, 36, 33), 0.45f)
+    private fun promptBiometricUnlock() {
+        promptShownThisResume = true
+        BiometricAuth.prompt(
+            activity = this,
+            title = getString(R.string.ui_unlock_aether),
+            subtitle = getString(R.string.ui_confirm_your_fingerprint_face_or_pin),
+            onSuccess = { isUnlocked = true },
+            onError = {
+                // If biometrics not enrolled or unavailable, fallback unlock so user is not permanently locked out
+                if (!BiometricAuth.canAuthenticate(this)) {
+                    isUnlocked = true
                 }
             },
-            modifier = Modifier.matchParentSize()
         )
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp))
-                .background(Color(0xD91B2421))
-                .border(1.dp, Color(0x35FFFFFF), RoundedCornerShape(27.dp))
-                .padding(horizontal = 15.dp, vertical = 10.dp)
-        ) {
-            BasicTextField(
-                value = value, onValueChange = onValue,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                textStyle = TextStyle(color = MainText, fontSize = 15.sp, lineHeight = 21.sp),
-                cursorBrush = Brush.verticalGradient(listOf(Lilac, Lilac)),
-                minLines = 1, maxLines = 5,
-                decorationBox = { inner ->
-                    Box {
-                        if (value.isEmpty()) Text("Message Magnet…", color = SoftText, fontSize = 15.sp)
-                        inner()
-                    }
-                }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleSessionIntent(intent)
+        handleMcpOAuth(intent)
+        handleShareIntent(intent)
+    }
+
+    private fun handleSessionIntent(intent: Intent?) {
+        if (intent?.getStringExtra(app.magnet.chat.telegram.TelegramService.EXTRA_SETTINGS) == "telegram") {
+            container.pendingSettingsScroll.value = "telegram"
+        }
+        val sessionId = intent?.getStringExtra(AgentService.EXTRA_SESSION_ID) ?: return
+        intent.getStringExtra(AgentService.EXTRA_SUBAGENT_CALL_ID)?.let { callId ->
+            container.pendingSubagentChat.value = sessionId to callId
+            return
+        }
+        // AppNav observes this to deep-link into the session's chat.
+        container.pendingSessionId.tryEmit(sessionId)
+    }
+
+    /** Completes the MCP OAuth browser round-trip (aether://mcp/oauth?code=…). */
+    private fun handleMcpOAuth(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme != "aether" || data.host != "mcp") return
+        kotlinx.coroutines.MainScope().launch {
+            container.mcp.completeAuthentication(
+                stateParam = data.getQueryParameter("state"),
+                code = data.getQueryParameter("code"),
+            ).fold(
+                onSuccess = { name -> android.util.Log.i("McpOAuth", "authenticated '$name'") },
+                onFailure = { e -> android.util.Log.w("McpOAuth", "auth failed: ${e.message}") },
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = {}, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Rounded.Add, null, tint = SoftText, modifier = Modifier.size(21.dp))
-                }
-                IconButton(onClick = {}, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Rounded.Tune, null, tint = SoftText, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                IconButton(
-                    onClick = onSend, enabled = enabled && value.isNotBlank(),
-                    modifier = Modifier.size(39.dp).clip(CircleShape)
-                        .background(if (enabled && value.isNotBlank()) Lilac else Color(0xFF40524B))
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, null, tint = Color(0xFF261E40), modifier = Modifier.size(19.dp))
-                }
-            }
         }
     }
-}
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ConnectionSheet(
-    initialKey: String, initialEndpoint: String, initialModel: String, initialSystemPrompt: String,
-    onClose: () -> Unit, onSave: (String, String, String, String) -> Unit
-) {
-    var key by remember { mutableStateOf(initialKey) }
-    var url by remember { mutableStateOf(initialEndpoint) }
-    var model by remember { mutableStateOf(initialModel) }
-    var systemPrompt by remember { mutableStateOf(initialSystemPrompt) }
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = SurfaceA, contentColor = MainText) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 28.dp)) {
-            Text("Connection", fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-            Text("Connect Magnet to your preferred AI provider.", color = SoftText, fontSize = 13.sp)
-            Spacer(Modifier.height(23.dp))
-            Text("API KEY", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(7.dp))
-            OutlinedTextField(
-                value = key, onValueChange = { key = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Paste your API key") }, visualTransformation = PasswordVisualTransformation(),
-                singleLine = true, shape = RoundedCornerShape(17.dp)
-            )
-            Spacer(Modifier.height(17.dp))
-            Text("API BASE URL", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(7.dp))
-            OutlinedTextField(value = url, onValueChange = { url = it }, modifier = Modifier.fillMaxWidth(),
-                singleLine = true, shape = RoundedCornerShape(17.dp))
-            Spacer(Modifier.height(17.dp))
-            Text("MODEL", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(7.dp))
-            OutlinedTextField(value = model, onValueChange = { model = it }, modifier = Modifier.fillMaxWidth(),
-                singleLine = true, shape = RoundedCornerShape(17.dp))
-            Spacer(Modifier.height(17.dp))
-            Text("SYSTEM PROMPT", color = SoftText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(7.dp))
-            OutlinedTextField(value = systemPrompt, onValueChange = { systemPrompt = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Give the assistant custom instructions (optional)") }, minLines = 3, maxLines = 5,
-                shape = RoundedCornerShape(17.dp))
-            Spacer(Modifier.height(22.dp))
-            Button(
-                onClick = { onSave(key, url, model, systemPrompt) }, modifier = Modifier.fillMaxWidth().height(54.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Lilac, contentColor = Color(0xFF261E40))
-            ) { Text("Save connection", fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.height(9.dp))
-            Text("Your API key is encrypted on this device. Requests are sent directly to your configured endpoint.",
-                color = SoftText, fontSize = 11.sp, lineHeight = 16.sp)
+    /** Incoming shares are routed by AppNav into a user-selected regular Chat. */
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent == null) return
+        try {
+            app.magnet.chat.data.PendingShare.fromIntent(intent)?.let { container.pendingShare.value = it }
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(this, R.string.chat_share_failed, android.widget.Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -1,0 +1,19 @@
+<resources>
+    <string name="deck_code">Код</string>
+    <string name="deck_studio">Студия</string>
+    <string name="deck_debug">Воспроизвести и исправить ошибку</string>
+    <string name="deck_tests">Добавить и запустить тесты</string>
+    <string name="deck_refactor">Упростить код и проверить поведение</string>
+    <string name="deck_explain">Разобрать код без правок</string>
+    <string name="deck_target">Файл или задача</string>
+    <string name="deck_tools">Инструменты разработчика</string>
+    <string name="deck_intro">Вставляйте в пустую строку оболочки. Для запуска нажмите Enter.</string>
+    <string name="deck_auth">На доверенном компьютере с agy, в том числе через SSH, запустите вход. Откройте ссылку из терминала в браузере и вставьте код Google только в приглашение agy. Для выхода введите /logout внутри agy.</string>
+    <string name="deck_login">Войти через Google</string>
+    <string name="deck_docs">Установка CLI</string>
+    <string name="deck_browser">Не удалось открыть браузер</string>
+    <string name="deck_check">Проверить SSH</string>
+    <string name="deck_git">Изменения</string>
+    <string name="deck_diff">Проверить пробелы в патче</string>
+    <string name="deck_log">Последние коммиты</string>
+</resources>

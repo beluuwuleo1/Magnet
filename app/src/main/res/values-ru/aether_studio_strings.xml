@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_studio_svg">SVG-иллюстрация</string>
+    <string name="aether_studio_svg_hint">Создать векторную иллюстрацию</string>
+    <string name="aether_studio_design">Дизайн приложения</string>
+    <string name="aether_studio_design_hint">Предпросмотр интерфейса телефона</string>
+    <string name="aether_studio_interactive">Интерактивное превью</string>
+    <string name="aether_studio_interactive_hint">Создать интерактивный мини-инструмент</string>
+    <string name="aether_studio_diagram">Схема</string>
+    <string name="aether_studio_diagram_hint">Визуализировать процесс или архитектуру</string>
+    <string name="aether_studio_chart">График</string>
+    <string name="aether_studio_chart_hint">Визуализировать данные</string>
+    <string name="aether_studio_request">Опишите, что создать</string>
+    <string name="aether_linux_title">Производительность Linux</string>
+    <string name="aether_linux_adaptive">Адаптивная многопоточность</string>
+    <string name="aether_linux_hint">Ограничивает поддерживаемые инструменты сборки и вычислений до 1–4 потоков с учётом ОЗУ и CPU. Для новых процессов.</string>
+    <string name="aether_studio_on">Вкл.</string>
+    <string name="aether_studio_off">Выкл.</string>
+    <string name="aether_studio_source">Код</string>
+    <string name="aether_studio_copy">Копировать</string>
+    <string name="aether_studio_save">HTML</string>
+    <string name="aether_studio_saved">Превью сохранено</string>
+    <string name="aether_studio_save_failed">Не удалось сохранить превью</string>
+    <string name="aether_studio_auto_preview">Автоматические превью</string>
+    <string name="aether_studio_auto_preview_hint">Загружать визуализации автоматически. Выключите, чтобы открывать их по нажатию.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_compact_model">Модель</string>
+    <string name="aether_thinking_none">Нету</string>
+    <string name="aether_thinking_medium">Медиум</string>
+    <string name="aether_thinking_large">Большой</string>
+    <string name="aether_thinking_maximum">Максимальный</string>
+    <string name="aether_thinking_on">Включено</string>
+</resources>

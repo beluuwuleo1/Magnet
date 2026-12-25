@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_compact_model">Model</string>
+    <string name="aether_thinking_none">None</string>
+    <string name="aether_thinking_medium">Medium</string>
+    <string name="aether_thinking_large">Extra high</string>
+    <string name="aether_thinking_maximum">Maximum</string>
+    <string name="aether_thinking_on">On</string>
+</resources>

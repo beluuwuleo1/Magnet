@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_code_wrap">Toggle line wrapping</string>
+    <string name="aether_code_collapse">Collapse code</string>
+</resources>

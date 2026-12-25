@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aether_studio_svg">SVG illustration</string>
+    <string name="aether_studio_svg_hint">Draw a scalable vector visual</string>
+    <string name="aether_studio_design">App design</string>
+    <string name="aether_studio_design_hint">Preview a mobile interface</string>
+    <string name="aether_studio_interactive">Interactive preview</string>
+    <string name="aether_studio_interactive_hint">Create a working mini tool</string>
+    <string name="aether_studio_diagram">Diagram</string>
+    <string name="aether_studio_diagram_hint">Visualize a process or architecture</string>
+    <string name="aether_studio_chart">Chart</string>
+    <string name="aether_studio_chart_hint">Visualize data</string>
+    <string name="aether_studio_request">Describe what to create</string>
+    <string name="aether_linux_title">Linux performance</string>
+    <string name="aether_linux_adaptive">Adaptive parallelism</string>
+    <string name="aether_linux_hint">Limits supported build and numeric tools to 1–4 workers based on device memory and CPU. Applies to new processes.</string>
+    <string name="aether_studio_on">On</string>
+    <string name="aether_studio_off">Off</string>
+    <string name="aether_studio_source">Source</string>
+    <string name="aether_studio_copy">Copy</string>
+    <string name="aether_studio_save">HTML</string>
+    <string name="aether_studio_saved">Preview saved</string>
+    <string name="aether_studio_save_failed">Could not save preview</string>
+    <string name="aether_studio_auto_preview">Automatic previews</string>
+    <string name="aether_studio_auto_preview_hint">Load visuals automatically. Turn off to open previews only when tapped.</string>
+</resources>
