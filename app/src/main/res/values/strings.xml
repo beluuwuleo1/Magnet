@@ -162,9 +162,9 @@
     <string name="settings_search_license_title">License</string>
     <string name="settings_search_license_desc">About · The MIT license and what it means for forks</string>
     <string name="settings_search_credits_title">Credits</string>
-    <string name="settings_search_credits_desc">About · Open source projects behind Aether</string>
+    <string name="settings_search_credits_desc">About · Open source projects behind Magnet</string>
     <string name="settings_search_author_title">Author</string>
-    <string name="settings_search_author_desc">About · Who builds Aether and where to find it</string>
+    <string name="settings_search_author_desc">About · Who builds Magnet and where to find it</string>
 
     <!-- Settings · anchors. Referenced by both the search entry and the
          SettingsAnchor call so the pair can never drift apart. -->
@@ -1157,7 +1157,7 @@
     <string name="glass_unsupported">Glass effects need Android 12 or later.</string>
     <string name="glass_liquid_unsupported">Liquid Glass needs Android 13 or later. Frosted glass is available on this device.</string>
     <string name="glass_preview_label">Glass preview</string>
-    <string name="glass_preview_title">Aether</string>
+    <string name="glass_preview_title">Magnet</string>
     <string name="glass_preview_text">Clear text. A softer background.</string>
     <string name="glass_transparency">Transparency</string>
     <string name="glass_transparency_percent">%1$d%%</string>
@@ -1222,8 +1222,8 @@
     <string name="slash_init_hint">Write or refresh AGENTS.md</string>
     <string name="slash_env_title">Linux environment</string>
     <string name="slash_env_hint">Check, update, install or repair it</string>
-    <string name="slash_doctor_title">Aether doctor</string>
-    <string name="slash_doctor_hint">Self-test every Aether tool</string>
+    <string name="slash_doctor_title">Magnet doctor</string>
+    <string name="slash_doctor_hint">Self-test every Magnet tool</string>
     <string name="slash_usage_skill">instructions, optional</string>
     <string name="slash_snippet_hint">Saved prompt snippet</string>
     <string name="slash_usage_snippet">text for $ARG</string>
@@ -1322,9 +1322,9 @@
     <string name="auto_compact_saved">This chat will auto compact at about %1$s context tokens, then continue. Space for the reply is reserved.</string>
     <string name="auto_compact_reset">Following the default: auto compact at about %1$s context tokens.</string>
     <string name="tip_auto_compact">Use /autocompact 350K to summarize context automatically at 350,000 tokens and continue this chat. Accepts 258K or 1M too. /autocompact default follows Settings → Coding → Agent behavior.</string>
-    <string name="aether_free_quota_title">Aether free quota limit has been exhausted</string>
+    <string name="aether_free_quota_title">Magnet free quota limit has been exhausted</string>
     <string name="aether_free_quota_body">The free allowance is shared by your network and renews over an hourly window. Please wait for it to reset, or switch providers to continue.</string>
-    <string name="aether_free_rate_title">Aether free models are temporarily limited</string>
+    <string name="aether_free_rate_title">Magnet free models are temporarily limited</string>
     <string name="aether_free_rate_body">This model is temporarily busy or rate limited. Try again shortly, or switch providers to continue.</string>
     <string name="aether_switch_provider">Switch Provider</string>
     <string name="aether_free_wait">I’ll wait</string>
@@ -1380,7 +1380,7 @@
     <string name="stream_writes_title">Stream file writes as text</string>
     <string name="stream_writes_desc">Some servers, including several NVIDIA models, only send a file write once it is finished. For those models the agent writes the file into its reply instead, so you can watch it being written.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
-    <string name="theme_palette_studio">Aether Studio</string>
+    <string name="theme_palette_studio">Magnet Studio</string>
     <string name="aether_take_photo">Take a photo</string>
     <string name="aether_camera_unavailable">Camera unavailable</string>
     <string name="aether_voice_unavailable">Speech recognition is unavailable on this device.</string>
