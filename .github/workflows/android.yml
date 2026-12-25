@@ -1,4 +1,4 @@
-name: Build Magnet (Magnet)
+name: Build Magnet
 
 on:
   push:
@@ -64,5 +64,5 @@ jobs:
             gh release create "$TAG" "Magnet-1.0.0-debug.apk" \
               --title "Magnet 1.0.0 — Magnet feature build" \
               --prerelease \
-              --notes "Magnet Magnet build. MIT and previous Magnet license notices are preserved in the repository. Debug APK."
+              --notes "Magnet debug build. MIT and previous Magnet license notices are preserved in the repository. Debug APK."
           fi
