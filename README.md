@@ -206,7 +206,7 @@ Register a [GitHub OAuth app](https://github.com/settings/developers), turn on *
 ## Documentation
 
 - [FEATURES.md](FEATURES.md): the complete feature reference
-- [Configuration guide](docs/configuration/README.md) and [JSON Schema](docs/aether.schema.json) for `aether.json`
+- [Configuration guide](docs/configuration/README.md) and [JSON Schema](docs/magnet.schema.json) for `magnet.json`
 - [Plugin guide](docs/configuration/plugin-manager.md)
 - [Developer repo wiki](https://github.com/beluuwuleo1/Magnet/tree/main/repowiki): architecture of the agent engine, tools, providers, MCP and workspaces
 - [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)
