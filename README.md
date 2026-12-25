@@ -9,9 +9,7 @@
 No PC needed. No root needed.
 
 <p>
-  <a href="https://github.com/beluuwuleo1/Magnet"><img src=".github/assets/download-from-github.png" alt="Download from GitHub" height="54"></a>
-  <a href="https://play.google.com/store/apps/details?id=app.magnet.chat"><img src=".github/assets/google-play.png" alt="Get it on Google Play" height="54"></a>
-  <a href="https://discord.gg/NdC5K3XeWF"><img src=".github/assets/join-discord.png" alt="Join our Discord" height="54"></a>
+  <a href="https://github.com/beluuwuleo1/Magnet/releases/latest/download/app-debug.apk"><img src=".github/assets/download-from-github.png" alt="Download Magnet APK from GitHub" height="54"></a>
 </p>
 
 [![Debug build](https://github.com/beluuwuleo1/Magnet/actions/workflows/nightly.yml/badge.svg)](https://github.com/beluuwuleo1/Magnet/actions/workflows/nightly.yml)
