@@ -1,106 +1,227 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101312">
-  <meta name="description" content="Magnet is an AI coding agent and chat assistant that runs on your Android phone. No PC needed. No root needed.">
-  <meta property="og:title" content="Magnet — Your whole workshop. One phone.">
-  <meta property="og:description" content="A capable AI coding agent and chat assistant, built for Android.">
-  <meta property="og:type" content="website">
-  <title>Magnet — Your whole workshop. One phone.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:dark;--bg:#101312;--panel:#171d1b;--panel2:#1c2421;--ink:#e8eee9;--muted:#9ba9a1;--line:rgba(211,231,218,.12);--teal:#9bd8bd;--teal2:#5ca88b;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",sans-serif;--mono:"DM Mono",monospace}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}a{color:inherit;text-decoration:none}button,a{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:4px}.wrap{width:min(1160px,calc(100% - 48px));margin:auto}.noise{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-    .nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.04em;font-size:19px}.brand svg{width:30px;height:30px}.navlinks{display:flex;gap:32px;color:var(--muted);font-size:13px}.navlinks a:hover{color:var(--ink)}.nav-cta{border:1px solid rgba(155,216,189,.42);padding:11px 17px;border-radius:3px;color:var(--teal);font-size:12px;letter-spacing:.02em;transition:.25s}.nav-cta:hover{background:var(--teal);color:#102019}
-    .hero{min-height:690px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding:92px 0 105px;position:relative}.eyebrow{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:12px}.eyebrow:before{content:"";width:28px;height:1px;background:var(--teal2)}h1{font:500 clamp(56px,7vw,92px)/.99 var(--serif);letter-spacing:-.055em;margin:28px 0 25px;max-width:680px}h1 em{color:var(--teal);font-weight:500}.lead{color:#aebbb3;font-size:17px;line-height:1.75;max-width:490px}.actions{display:flex;gap:13px;align-items:center;margin-top:36px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:15px 20px;font-size:13px;font-weight:600;border-radius:3px;transition:transform .2s,background .2s}.button:hover{transform:translateY(-2px)}.primary{background:var(--teal);color:#122019}.primary:hover{background:#b7e8ce}.secondary{border:1px solid var(--line);color:#d5dfd8}.secondary:hover{background:#202925}.arrow{font-size:17px}.micro{margin-top:20px;color:#74837a;font:10px var(--mono);letter-spacing:.09em;text-transform:uppercase}
-    .visual{height:480px;position:relative;display:grid;place-items:center;isolation:isolate}.orb{position:absolute;width:390px;height:390px;border-radius:50%;background:radial-gradient(circle,rgba(93,169,137,.2),rgba(48,102,79,.08) 43%,transparent 70%);filter:blur(7px)}.field{position:absolute;width:min(100%,530px);height:auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(117,204,164,.14));animation:float 9s ease-in-out infinite}.field path{fill:none;stroke:rgba(145,211,177,.45);stroke-width:1.1}.field path:nth-child(3n){stroke:rgba(196,229,204,.24);stroke-width:.8}.magnet-core{position:relative;width:192px;height:240px;filter:drop-shadow(0 25px 40px rgba(0,0,0,.45));animation:float 7s ease-in-out infinite}.magnet-core svg{width:100%;height:100%;overflow:visible}.visual-note{position:absolute;bottom:18px;right:0;font:10px var(--mono);letter-spacing:.1em;color:#829188;text-transform:uppercase}.visual-note:before{content:"";display:inline-block;width:24px;height:1px;background:var(--teal2);vertical-align:middle;margin-right:10px}
-    .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#91a097;font:10px var(--mono);letter-spacing:.11em;text-transform:uppercase}.ticker span{display:flex;align-items:center;gap:10px}.dot{width:5px;height:5px;background:var(--teal2);border-radius:50%;box-shadow:0 0 12px var(--teal2)}
-    section{scroll-margin-top:35px}.intro{padding:145px 0 105px;display:grid;grid-template-columns:.8fr 1.2fr;gap:100px}.section-kicker{color:var(--teal);font:10px var(--mono);letter-spacing:.15em;text-transform:uppercase}.intro h2,.section-head h2{font:500 clamp(38px,5vw,60px)/1.08 var(--serif);letter-spacing:-.045em;margin:18px 0}.intro-copy{font-size:16px;line-height:1.85;color:var(--muted);max-width:600px;padding-top:25px}.intro-copy strong{color:#dce6df;font-weight:500}
-    .feature-section{padding:90px 0 130px;border-top:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:48px}.section-head p{max-width:330px;color:var(--muted);line-height:1.7;font-size:14px;margin:0 0 8px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature{min-height:265px;padding:29px 27px;background:linear-gradient(145deg,rgba(29,39,34,.92),rgba(20,26,23,.9));border:1px solid var(--line);position:relative;overflow:hidden;transition:border-color .3s,transform .3s}.feature:hover{border-color:rgba(155,216,189,.38);transform:translateY(-4px)}.feature-icon{width:42px;height:42px;border:1px solid rgba(155,216,189,.25);display:grid;place-items:center;color:var(--teal);margin-bottom:35px}.feature-icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.feature h3{font:500 23px var(--serif);margin:0 0 12px}.feature p{font-size:13px;line-height:1.75;color:var(--muted);margin:0;max-width:310px}.feature-index{position:absolute;top:28px;right:28px;font:10px var(--mono);color:#64736a}
-    .split{padding:100px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}.split h2{font:500 clamp(38px,4.6vw,56px)/1.08 var(--serif);letter-spacing:-.045em;margin:20px 0}.split p{color:var(--muted);line-height:1.8;font-size:14px}.code-window{border:1px solid var(--line);background:#0c100e;box-shadow:0 25px 80px rgba(0,0,0,.24);padding:20px 22px;min-height:285px}.window-top{display:flex;align-items:center;gap:7px;padding-bottom:19px;border-bottom:1px solid var(--line);margin-bottom:23px}.window-top i{width:7px;height:7px;border-radius:50%;background:#405148}.window-top span{margin-left:auto;color:#66776d;font:10px var(--mono)}.terminal{font:12px/2 var(--mono);color:#a9b8ae}.terminal .dim{color:#5f7166}.terminal .green{color:#9bd8bd}.terminal .white{color:#e4ece6}.terminal .cursor{display:inline-block;width:7px;height:14px;background:var(--teal);vertical-align:middle;animation:blink 1s steps(2) infinite}
-    .screens{padding:90px 0 120px;border-top:1px solid var(--line)}.screen-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:42px}.screen{background:#171e1b;border:1px solid var(--line);padding:7px;transition:transform .3s,border-color .3s}.screen:hover{transform:translateY(-5px);border-color:rgba(155,216,189,.4)}.screen img{display:block;width:100%;aspect-ratio: .58;object-fit:cover;background:#202925}.screen figcaption{font:10px var(--mono);color:#a2b0a7;padding:12px 5px 7px}
-    .cta{padding:100px 0 110px;border-top:1px solid var(--line);text-align:center;position:relative;overflow:hidden}.cta:before{content:"";position:absolute;width:600px;height:350px;left:50%;top:20px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(79,151,115,.16),transparent 70%);pointer-events:none}.cta h2{position:relative;font:500 clamp(45px,6vw,72px)/1.05 var(--serif);letter-spacing:-.05em;margin:20px auto;max-width:750px}.cta p{position:relative;color:var(--muted);font-size:14px}.cta .actions{justify-content:center;position:relative}.footer{border-top:1px solid var(--line);padding:27px 0;display:flex;justify-content:space-between;align-items:center;color:#718078;font:10px var(--mono);letter-spacing:.05em}.footer a:hover{color:var(--teal)}
-    .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.visible{opacity:1;transform:none}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes blink{50%{opacity:0}}
-    @media(max-width:850px){.hero{grid-template-columns:1fr;padding:82px 0 55px;gap:10px}.hero-copy{position:relative;z-index:2}.visual{height:390px;margin-top:-5px}.field{width:min(100%,480px)}.intro{grid-template-columns:1fr;gap:10px;padding:100px 0 75px}.intro-copy{padding-top:0}.features{grid-template-columns:repeat(2,1fr)}.split{gap:40px}.screen-grid{grid-template-columns:repeat(3,1fr)}.screen:nth-child(n+4){display:none}}
-    @media(max-width:560px){.wrap{width:min(100% - 34px,1160px)}.nav{height:70px}.navlinks{display:none}.nav-cta{padding:10px 12px;font-size:11px}.hero{padding-top:72px;min-height:auto}h1{font-size:clamp(55px,14vw,76px)}.lead{font-size:15px}.visual{height:320px}.magnet-core{width:145px;height:190px}.orb{width:290px;height:290px}.visual-note{right:4px;bottom:0}.ticker{justify-content:flex-start;gap:15px 24px}.ticker span{font-size:9px}.intro{padding:85px 0 70px}.section-head{display:block}.section-head p{margin-top:18px}.feature-section,.screens{padding:75px 0}.features{grid-template-columns:1fr}.feature{min-height:220px}.feature-icon{margin-bottom:24px}.split{grid-template-columns:1fr;gap:34px;padding:75px 0}.code-window{min-height:260px;padding:16px}.terminal{font-size:10px}.screen-grid{grid-template-columns:repeat(2,1fr);gap:8px}.screen:nth-child(3){display:none}.cta{padding:80px 0}.footer{gap:15px;align-items:flex-start;flex-direction:column}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a09">
+<meta name="description" content="Magnet — a real AI coding agent and chat assistant for Android. Build, edit, test and ship from your phone.">
+<meta property="og:title" content="Magnet — Make your phone your workshop">
+<meta property="og:description" content="A real AI coding agent and chat assistant for Android.">
+<meta property="og:image" content="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/icon.png">
+<link rel="icon" href="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/icon.svg">
+<title>Magnet — Make your phone your workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+<style>
+html,body{background:#080a09;color:#f1f4ef}
+:root{--bg:#080a09;--panel:#101411;--paper:#f1f4ef;--muted:#9aa39c;--line:rgba(235,244,237,.13);--mint:#b9f4d2;--green:#5f9c78;--red:#f17d69;--mono:"DM Mono",monospace;--sans:"DM Sans",sans-serif;--serif:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;font-family:var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,a{-webkit-tap-highlight-color:transparent}::selection{background:rgba(185,244,210,.3);color:white}.wrap{width:min(1320px,calc(100% - 64px));margin:auto}
+.grain{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.nav-wrap{position:fixed;z-index:30;top:18px;left:0;right:0;pointer-events:none}.nav{width:min(1320px,calc(100% - 64px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 12px 10px 18px;border:1px solid rgba(255,255,255,.12);border-radius:100px;background:rgba(12,16,13,.72);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);pointer-events:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.06em}.brand-mark{width:29px;height:29px;display:block}.navlinks{display:flex;align-items:center;gap:clamp(18px,3vw,42px);font-size:12px;color:#aeb8b0}.navlinks a{transition:color .2s}.navlinks a:hover{color:white}.nav-cta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:46px;padding:0 20px;border-radius:100px;background:var(--mint);color:#0c1710;font-size:12px;font-weight:700;transition:transform .25s var(--ease),background .25s}.nav-cta:hover,.btn:hover{transform:translateY(-2px);background:#d5ffe5}.arrow{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#0b2115;color:#d8ffe7;font-size:14px;transition:transform .25s}.btn:hover .arrow{transform:rotate(-45deg)}
+.hero{min-height:850px;min-height:min(920px,100svh);position:relative;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;padding:145px 0 70px;isolation:isolate}.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 70% 42%,rgba(111,163,128,.12),transparent 48%),linear-gradient(180deg,#080a09 0%,#0b100c 72%,#080a09 100%)}
+.hero-copy{position:relative;z-index:4;padding-bottom:22px}.eyebrow{display:flex;align-items:center;gap:11px;color:var(--mint);font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase}.eyebrow:before{content:"";width:27px;height:1px;background:var(--mint)}.hero h1{font-size:clamp(64px,8.2vw,120px);line-height:.84;letter-spacing:-.085em;font-weight:800;margin:30px 0 26px;max-width:740px}.hero h1 span{display:block;white-space:nowrap}.hero h1 .soft{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.055em;color:var(--mint);padding-left:.12em}.hero-lede{max-width:420px;color:#aab5ad;font-size:16px;line-height:1.75;margin:0}.hero-actions{display:flex;align-items:center;gap:22px;margin-top:34px;flex-wrap:wrap}.text-link{font-size:12px;color:#dce5de;border-bottom:1px solid rgba(255,255,255,.3);padding:10px 0;transition:color .2s,border .2s}.text-link:hover{color:var(--mint);border-color:var(--mint)}.hero-meta{display:flex;gap:28px;margin-top:54px;color:#849188;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase}.hero-meta span{display:flex;align-items:center;gap:8px}.status-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(185,244,210,.6)}
+.stage{height:610px;min-width:0;position:relative;z-index:2;touch-action:pan-y;cursor:grab;outline:none}.stage:active{cursor:grabbing}.stage:focus-visible{outline:1px solid rgba(185,244,210,.5);outline-offset:6px;border-radius:20px}.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.stage-hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#7f8d83;font:9px var(--mono);letter-spacing:.16em;text-transform:uppercase;pointer-events:none}.stage-hint:before{content:"";display:inline-block;width:20px;height:1px;background:var(--mint);vertical-align:middle;margin-right:10px}.stage-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--mint);font:clamp(90px,18vw,220px) var(--serif);opacity:.25;pointer-events:none}.stage.ready .stage-fallback{display:none}
+.hero-word{position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-44%);font-size:clamp(150px,25vw,360px);font-weight:800;letter-spacing:-.12em;color:rgba(236,245,238,.025);white-space:nowrap;pointer-events:none;user-select:none}
+.scroll-cue{position:absolute;bottom:24px;left:0;display:flex;align-items:center;gap:12px;color:#7f8b83;font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase}.scroll-cue i{display:block;width:36px;height:1px;background:#63776a}
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:18px 0;background:#0b0e0c}.marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite}.marquee span{font:10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#8e9a91;padding:0 28px;white-space:nowrap}.marquee b{color:var(--mint);font-weight:400}@keyframes marquee{to{transform:translateX(-50%)}}
+.section{padding:150px 0}.section-top{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:56px}.kicker{color:var(--mint);font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase}.section-title{font-size:clamp(48px,7vw,92px);font-weight:700;letter-spacing:-.075em;line-height:.9;margin:20px 0 0}.section-title em{font-family:var(--serif);font-weight:400;color:var(--mint)}.section-intro{max-width:365px;color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 4px}
+.manifesto{display:grid;grid-template-columns:.8fr 1.2fr;gap:100px;align-items:start;border-top:1px solid var(--line);padding-top:36px}.manifesto-label{font:10px var(--mono);color:#7e8b82;letter-spacing:.12em;text-transform:uppercase}.manifesto-copy{font-size:clamp(22px,3vw,38px);line-height:1.35;letter-spacing:-.04em;color:#dce5de;max-width:760px}.manifesto-copy em{font-family:var(--serif);color:var(--mint);font-weight:400}
+.features-section{background:#e9eee8;color:#101511;border-radius:48px 48px 0 0;padding:125px 0 145px;position:relative;z-index:2}.features-section .kicker{color:#497b5c}.features-section .section-title em{color:#548565}.features-section .section-intro{color:#59665d}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature-card{min-height:290px;padding:28px 28px 32px;border:1px solid rgba(16,21,17,.16);border-radius:22px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .4s var(--ease),background .3s}.feature-card:hover{transform:translateY(-5px);background:#f4f7f2}.feature-num{font:10px var(--mono);color:#718078}.feature-icon{width:46px;height:46px;margin:34px 0 24px;border:1px solid rgba(16,21,17,.24);border-radius:50%;display:grid;place-items:center}.feature-icon svg{width:21px;height:21px;stroke:#203c2a;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.feature-card h3{font:500 26px var(--serif);letter-spacing:-.02em;margin:0 0 10px}.feature-card p{font-size:13px;line-height:1.7;color:#627067;margin:0;max-width:330px}
+.workflow{background:#101512;padding:140px 0 155px}.workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}.workflow-copy p{color:var(--muted);font-size:15px;line-height:1.85;max-width:450px}.steps{border-top:1px solid var(--line)}.step{display:grid;grid-template-columns:46px 1fr;gap:18px;padding:23px 0;border-bottom:1px solid var(--line)}.step-num{font:10px var(--mono);color:var(--mint);padding-top:4px}.step h3{font-size:15px;margin:0 0 7px;letter-spacing:-.02em}.step p{margin:0;color:#8f9b92;font-size:12px;line-height:1.7}
+.screens-section{padding:130px 0 150px;border-top:1px solid var(--line)}.screen-rail{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.shot{margin:0;padding:8px;border:1px solid var(--line);border-radius:18px;background:#101512;transition:transform .35s var(--ease),border-color .3s}.shot:hover{transform:translateY(-7px);border-color:rgba(185,244,210,.42)}.shot img{width:100%;display:block;aspect-ratio: .57;object-fit:cover;object-position:top;border-radius:11px;background:#1a211c}.shot figcaption{padding:13px 5px 6px;color:#b5c0b8;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.final{padding:130px 0 140px;background:#e9eee8;color:#0b100d;border-radius:48px 48px 0 0;text-align:center;position:relative;overflow:hidden}.final:before{content:"";position:absolute;left:50%;top:-270px;width:720px;height:600px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(96,151,112,.22),transparent 68%)}.final .kicker{color:#548565}.final h2{position:relative;font-size:clamp(58px,9vw,116px);line-height:.88;letter-spacing:-.085em;margin:24px auto;max-width:900px}.final h2 em{font-family:var(--serif);font-weight:400;color:#568769}.final p{position:relative;color:#5c685f;font-size:14px}.final .btn{position:relative;margin-top:24px;background:#0c1710;color:#e9f5eb}.final .btn .arrow{background:var(--mint);color:#0c1710}.final .btn:hover{background:#203b29}
+.footer{padding:28px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;color:#7d8a81;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.footer-links{display:flex;gap:22px}.footer a:hover{color:var(--mint)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.in{opacity:1;transform:none}.delay1{transition-delay:.08s}.delay2{transition-delay:.16s}.delay3{transition-delay:.24s}
+@media(max-width:900px){.wrap{width:calc(100% - 44px)}.nav{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;min-height:auto;padding:150px 0 30px}.hero-copy{padding:0}.hero h1{font-size:clamp(68px,12vw,112px)}.stage{height:520px;margin-top:-5px}.hero-word{top:57%;font-size:28vw}.scroll-cue{display:none}.hero-meta{margin-top:34px}.manifesto{gap:45px}.workflow-grid{gap:45px}.screen-rail{grid-template-columns:repeat(3,1fr)}.shot:nth-child(n+4){display:none}}
+@media(max-width:600px){.wrap{width:calc(100% - 36px)}.nav{width:calc(100% - 24px);top:10px;padding:8px 9px 8px 13px}.brand{font-size:15px}.brand-mark{width:25px;height:25px}.navlinks{display:none}.nav-cta{min-height:39px;padding:0 14px;font-size:10px}.hero{padding-top:125px}.hero h1{font-size:clamp(60px,15vw,90px);margin:25px 0 20px}.hero-lede{font-size:14px;max-width:350px}.hero-actions{margin-top:26px;gap:16px}.hero-meta{gap:15px;flex-wrap:wrap;font-size:9px;margin-top:29px}.stage{height:390px;margin-top:4px}.stage-hint{bottom:15px;font-size:8px}.hero-word{top:58%;font-size:29vw}.marquee{padding:15px 0}.marquee span{font-size:9px;padding:0 18px}.section{padding:95px 0}.section-top{display:block;margin-bottom:36px}.section-title{font-size:clamp(48px,13vw,70px)}.section-intro{margin-top:20px;font-size:13px}.manifesto{grid-template-columns:1fr;gap:20px;padding-top:25px}.manifesto-copy{font-size:25px}.features-section{border-radius:30px 30px 0 0;padding:88px 0 95px}.feature-grid{grid-template-columns:1fr;gap:9px}.feature-card{min-height:220px;padding:23px}.feature-icon{margin:23px 0 17px}.workflow{padding:95px 0}.workflow-grid{grid-template-columns:1fr;gap:40px}.screens-section{padding:95px 0}.screen-rail{grid-template-columns:repeat(2,1fr);gap:9px}.shot:nth-child(3){display:none}.final{border-radius:30px 30px 0 0;padding:90px 0 100px}.final h2{font-size:clamp(55px,15vw,84px)}.footer{flex-direction:column;align-items:flex-start;padding:25px 0}.footer-links{gap:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-<div class="noise" aria-hidden="true"></div>
-<header class="wrap nav">
-  <a class="brand" href="#" aria-label="Magnet home">
-    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 7v15a10 10 0 0 0 20 0V7" stroke="#9bd8bd" stroke-width="7" stroke-linecap="square"/><path d="M10 7v8M30 7v8" stroke="#d8e8dd" stroke-width="7"/></svg>
-    magnet<span style="color:var(--teal)">.</span>
-  </a>
-  <nav class="navlinks" aria-label="Main navigation"><a href="#about">About</a><a href="#capabilities">Capabilities</a><a href="#inside">Inside the app</a></nav>
-  <a class="nav-cta" href="https://github.com/beluuwuleo1/Magnet">VIEW ON GITHUB ↗</a>
-</header>
+<div class="grain" aria-hidden="true"></div>
+<div class="nav-wrap"><nav class="nav" aria-label="Main navigation">
+<a class="brand" href="#" aria-label="Magnet home"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 7v14a12 12 0 0 0 24 0V7" stroke="#B9F4D2" stroke-width="7" stroke-linecap="square"/><path d="M8 7v7" stroke="#F17D69" stroke-width="7"/><path d="M32 7v7" stroke="#B9F4D2" stroke-width="7"/></svg>magnet<span style="color:var(--mint)">.</span></a>
+<div class="navlinks"><a href="#about">About</a><a href="#features">Capabilities</a><a href="#inside">Inside the app</a></div>
+<a class="nav-cta" href="https://github.com/beluuwuleo1/Magnet/releases/latest">Get Magnet <span class="arrow">↗</span></a>
+</nav></div>
 <main>
-  <section class="wrap hero">
-    <div class="hero-copy">
-      <div class="eyebrow">The Android AI workshop</div>
-      <h1>Your whole<br>workshop.<br><em>One phone.</em></h1>
-      <p class="lead">A capable AI coding agent and chat assistant that lives on your Android device. Build, explore, edit and ship — without opening a laptop.</p>
-      <div class="actions"><a class="button primary" href="https://github.com/beluuwuleo1/Magnet/releases/latest/download/app-debug.apk">Get Magnet <span class="arrow">↗</span></a><a class="button secondary" href="#capabilities">Explore the app <span class="arrow">↓</span></a></div>
-      <div class="micro">No PC needed&nbsp;&nbsp;·&nbsp;&nbsp;No root needed&nbsp;&nbsp;·&nbsp;&nbsp;Android 8.0+</div>
-    </div>
-    <div class="visual" aria-label="Abstract magnet with flowing magnetic field lines">
-      <div class="orb"></div>
-      <svg class="field" viewBox="0 0 560 480" fill="none" aria-hidden="true">
-        <path d="M104 310C36 210 111 70 280 70s244 140 176 240"/><path d="M82 333C-8 194 92 35 280 35s288 159 198 298"/><path d="M135 344C75 247 141 116 280 116s205 131 145 228"/><path d="M162 365C115 277 163 158 280 158s165 119 118 207"/><path d="M185 385C151 310 188 198 280 198s129 112 95 187"/><path d="M456 310C524 210 449 70 280 70S36 210 104 310"/><path d="M478 333C568 194 468 35 280 35S-8 194 82 333"/><path d="M425 344C485 247 419 116 280 116S75 247 135 344"/><path d="M398 365C445 277 397 158 280 158S115 277 162 365"/><path d="M375 385C409 310 372 198 280 198s-129 112-95 187"/>
-        <path d="M42 241c70-24 112-18 159 12m317-12c-70-24-112-18-159 12" opacity=".5"/><path d="M62 166c72 8 118 35 151 72m285-72c-72 8-118 35-151 72" opacity=".4"/>
-      </svg>
-      <div class="magnet-core">
-        <svg viewBox="0 0 210 260" fill="none" aria-hidden="true"><defs><linearGradient id="m" x1="105" y1="18" x2="105" y2="244" gradientUnits="userSpaceOnUse"><stop stop-color="#d4e8db"/><stop offset=".48" stop-color="#9bd8bd"/><stop offset="1" stop-color="#4f9b7b"/></linearGradient><linearGradient id="dark" x1="105" y1="18" x2="105" y2="245" gradientUnits="userSpaceOnUse"><stop stop-color="#2b3932"/><stop offset="1" stop-color="#17221c"/></linearGradient></defs><path d="M34 28v116c0 39 32 71 71 71s71-32 71-71V28h-48v116a23 23 0 0 1-46 0V28H34Z" fill="url(#dark)" stroke="#a5d8bc" stroke-width="2"/><path d="M34 28h48v54H34z" fill="url(#m)"/><path d="M128 28h48v54h-48z" fill="#d9e9de"/><path d="M34 28v116c0 39 32 71 71 71s71-32 71-71V28" stroke="#d8ebdf" stroke-width="2" opacity=".5"/><path d="M47 91v52c0 32 26 58 58 58s58-26 58-58V91" stroke="#fff" stroke-opacity=".17" stroke-width="2"/></svg>
-      </div>
-      <div class="visual-note">Tools in your pocket / 01</div>
-    </div>
-  </section>
-  <div class="wrap ticker"><span><i class="dot"></i> Native Android</span><span>Code + Chat</span><span>Local models</span><span>Real shell tools</span><span>Open source · MIT</span></div>
-  <section class="wrap intro reveal" id="about">
-    <div><div class="section-kicker">A different kind of assistant</div><h2>Not just answers.<br><em style="color:var(--teal)">Actual work.</em></h2></div>
-    <div class="intro-copy">Magnet is built for people who want to make things from the device already in their pocket. Its coding agent can work inside a project folder — reading and editing files, running commands, testing changes and using Git. Its Chat side is ready for research, writing and everyday questions. <strong>Two modes, one workspace, no desktop required.</strong></div>
-  </section>
-  <section class="feature-section" id="capabilities">
-    <div class="wrap">
-      <div class="section-head reveal"><div><div class="section-kicker">Made to move with you</div><h2>Small device.<br><em style="color:var(--teal)">Big toolkit.</em></h2></div><p>Everything is designed around a real Android workflow — not a desktop app squeezed onto a phone.</p></div>
-      <div class="features">
-        <article class="feature reveal"><span class="feature-index">01 / CODE</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></div><h3>A real coding agent</h3><p>Read and edit project files, run shell commands, use Git, test changes and inspect diffs as the work happens.</p></article>
-        <article class="feature reveal"><span class="feature-index">02 / CHAT</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z"/></svg></div><h3>Chat for everything else</h3><p>Research, writing, brainstorming and rich answers with tables, diagrams, images and interactive previews.</p></article>
-        <article class="feature reveal"><span class="feature-index">03 / MODELS</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Your choice of models</h3><p>Start with the built-in provider, connect cloud providers, or run compatible local GGUF models on-device.</p></article>
-        <article class="feature reveal"><span class="feature-index">04 / SHELL</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="m4 6 5 5-5 5m7 1h9"/></svg></div><h3>A proper toolchain</h3><p>Use bash, Git, Python and Node through the Linux environment, with Shizuku and Wireless ADB options.</p></article>
-        <article class="feature reveal"><span class="feature-index">05 / EXTEND</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></div><h3>Make it yours</h3><p>Connect plugins, skills and MCP servers, choose providers and tune the workspace to your workflow.</p></article>
-        <article class="feature reveal"><span class="feature-index">06 / CONTROL</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Stay in control</h3><p>Review diffs, approve sensitive actions and keep work inside your workspace. Changes can be undone.</p></article>
-      </div>
-    </div>
-  </section>
-  <section class="wrap split reveal">
-    <div><div class="section-kicker">From idea to commit</div><h2>Your pocket-sized<br>development loop.</h2><p>Open a workspace. Describe what you want to change. Magnet can inspect the project, make edits, run checks and show you what changed — with approvals for sensitive actions.</p><p><a class="button secondary" href="https://github.com/beluuwuleo1/Magnet#features">Explore all features ↗</a></p></div>
-    <div class="code-window" aria-label="Illustrative Magnet terminal"><div class="window-top"><i></i><i></i><i></i><span>MAGNET / WORKSPACE</span></div><div class="terminal"><div class="dim">~/projects/my-app</div><div><span class="green">›</span> <span class="white">Inspect the project structure</span></div><div class="dim">✓ Read 18 files</div><div><span class="green">›</span> <span class="white">Run the test suite</span></div><div class="dim">✓ Tests completed</div><div><span class="green">›</span> <span class="white">Review the changes</span></div><div class="dim">✓ Diff ready · 3 files changed</div><br><div><span class="green">magnet</span><span class="dim"> / ready when you are</span> <i class="cursor"></i></div></div></div>
-  </section>
-  <section class="screens" id="inside"><div class="wrap"><div class="section-head reveal"><div><div class="section-kicker">A look inside</div><h2>Made for the phone.</h2></div><p>Real screens from the Magnet Android app. Take a closer look at the workflow.</p></div>
-    <div class="screen-grid">
-      <figure class="screen reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/01-code.jpg" alt="Magnet code agent screen" loading="lazy"><figcaption>Code agent</figcaption></figure>
-      <figure class="screen reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/02-chat.jpg" alt="Magnet chat screen" loading="lazy"><figcaption>Everyday chat</figcaption></figure>
-      <figure class="screen reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/03-providers.jpg" alt="Magnet model provider picker" loading="lazy"><figcaption>Model providers</figcaption></figure>
-      <figure class="screen reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/08-plugins.jpg" alt="Magnet plugins and skills screen" loading="lazy"><figcaption>Plugins & skills</figcaption></figure>
-      <figure class="screen reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/10-local-models.jpg" alt="Magnet local models screen" loading="lazy"><figcaption>Local models</figcaption></figure>
-    </div>
-  </div></section>
-  <section class="cta"><div class="wrap reveal"><div class="section-kicker">Your next idea starts here</div><h2>Bring your projects<br>closer to <em style="color:var(--teal)">everywhere.</em></h2><p>Free to start. Open source. Built for Android.</p><div class="actions"><a class="button primary" href="https://github.com/beluuwuleo1/Magnet/releases/latest/download/app-debug.apk">Download the latest APK ↗</a><a class="button secondary" href="https://github.com/beluuwuleo1/Magnet">Star on GitHub ↗</a></div></div></section>
+<section class="wrap hero" id="top">
+<div class="hero-copy">
+<div class="eyebrow reveal">Your Android, reimagined</div>
+<h1 class="reveal delay1"><span>MAKE MORE.</span><span class="soft">Carry less.</span></h1>
+<p class="hero-lede reveal delay2">A real AI coding agent and chat assistant, built for your Android phone. Make, explore and ship from the device already in your pocket.</p>
+<div class="hero-actions reveal delay3"><a class="btn magnetic" href="https://github.com/beluuwuleo1/Magnet/releases/latest"><span>Explore Magnet</span><span class="arrow">↗</span></a><a class="text-link" href="https://github.com/beluuwuleo1/Magnet">Explore the source ↗</a></div>
+<div class="hero-meta reveal delay3"><span><i class="status-dot"></i> Android 8.0+</span><span>Open source · MIT</span><span>Code + Chat</span></div>
+</div>
+<div class="stage" id="magnet-stage" tabindex="0" role="img" aria-label="Interactive three-dimensional metallic horseshoe magnet. Drag to rotate.">
+<div class="stage-fallback" aria-hidden="true">M</div><div class="stage-hint">Drag to rotate · move to attract</div>
+</div>
+<div class="hero-word" aria-hidden="true">MAGNET</div>
+<div class="scroll-cue"><i></i> Scroll to explore</div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span><b>01 /</b> Code</span><span>Build on Android</span><span><b>02 /</b> Chat</span><span>Think without limits</span><span><b>03 /</b> Tools</span><span>Real workspaces</span><span><b>04 /</b> Open source</span><span>Made to be yours</span><span><b>01 /</b> Code</span><span>Build on Android</span><span><b>02 /</b> Chat</span><span>Think without limits</span><span><b>03 /</b> Tools</span><span>Real workspaces</span><span><b>04 /</b> Open source</span><span>Made to be yours</span></div></div>
+<section class="wrap section" id="about">
+<div class="section-top reveal"><div><div class="kicker">01 / A different kind of assistant</div><h2 class="section-title">A workshop<br>in your <em>pocket.</em></h2></div><p class="section-intro">Your phone can be more than a screen for consuming. Magnet turns it into a place to create, build and get things done.</p></div>
+<div class="manifesto reveal"><div class="manifesto-label">The idea behind Magnet<br><br>Less setup. More making.</div><div class="manifesto-copy">Open a project. Tell Magnet what you want to change. It can inspect files, make edits, run commands, use Git and show you what happened. When you just need an answer, switch to Chat. <em>One device. Two ways to move an idea forward.</em></div></div>
+</section>
+<section class="features-section" id="features"><div class="wrap">
+<div class="section-top reveal"><div><div class="kicker">02 / The toolkit</div><h2 class="section-title">Built for the<br><em>doing part.</em></h2></div><p class="section-intro">A closer look at the tools that make Magnet a practical workspace, not just another chat window.</p></div>
+<div class="feature-grid">
+<article class="feature-card reveal"><span class="feature-num">01 — CODE</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-12-4 16"/></svg></div><h3>Build from your phone</h3><p>Work with project files, shell commands, Git, tests, diffs and browser tools in one coding workflow.</p></article>
+<article class="feature-card reveal delay1"><span class="feature-num">02 — CHAT</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z"/></svg></div><h3>Think it through</h3><p>Use Chat for everyday questions, research, writing and brainstorming, with rich answers and sources.</p></article>
+<article class="feature-card reveal delay2"><span class="feature-num">03 — MODELS</span><div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.4 6.4l11.2 11.2m0-11.2L6.4 17.6"/></svg></div><h3>Your model, your call</h3><p>Start with the built-in provider, connect cloud providers or run compatible local models offline.</p></article>
+<article class="feature-card reveal"><span class="feature-num">04 — TOOLS</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="m4 6 5 5-5 5m7 1h9"/></svg></div><h3>A real toolchain</h3><p>Use shell, Python, Node and Git through the available Android terminal and Linux integrations.</p></article>
+<article class="feature-card reveal delay1"><span class="feature-num">05 — EXTEND</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></div><h3>Make it yours</h3><p>Connect plugins, skills and MCP servers, and shape the workspace around the way you work.</p></article>
+<article class="feature-card reveal delay2"><span class="feature-num">06 — CONTROL</span><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>See what changes</h3><p>Review tool activity and diffs. Sensitive actions ask for approval, and changes can be undone.</p></article>
+</div>
+</div></section>
+<section class="workflow"><div class="wrap workflow-grid">
+<div class="workflow-copy reveal"><div class="kicker">03 / From thought to done</div><h2 class="section-title">A clear path<br>from <em>idea</em><br>to commit.</h2><p>Magnet keeps the process visible. You decide what to build, inspect the work as it happens and stay in control of the changes.</p></div>
+<div class="steps reveal delay1">
+<div class="step"><span class="step-num">01</span><div><h3>Open a workspace</h3><p>Choose a project folder or bring in a repository.</p></div></div>
+<div class="step"><span class="step-num">02</span><div><h3>Describe the change</h3><p>Ask the Code agent to inspect the project and make a plan.</p></div></div>
+<div class="step"><span class="step-num">03</span><div><h3>Watch it work</h3><p>Follow tool calls, file edits, commands and checks as they happen.</p></div></div>
+<div class="step"><span class="step-num">04</span><div><h3>Review and ship</h3><p>Inspect the diff, then commit or push your work when it is ready.</p></div></div>
+</div></div></section>
+<section class="screens-section" id="inside"><div class="wrap">
+<div class="section-top reveal"><div><div class="kicker">04 / Inside Magnet</div><h2 class="section-title">A real app.<br><em>Real tools.</em></h2></div><p class="section-intro">A few glimpses of the Android experience, straight from the project.</p></div>
+<div class="screen-rail">
+<figure class="shot reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/01-code.jpg" alt="Magnet coding agent screen" loading="lazy"><figcaption>Code agent</figcaption></figure>
+<figure class="shot reveal delay1"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/02-chat.jpg" alt="Magnet chat screen" loading="lazy"><figcaption>Everyday chat</figcaption></figure>
+<figure class="shot reveal delay2"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/03-providers.jpg" alt="Magnet model providers" loading="lazy"><figcaption>Model providers</figcaption></figure>
+<figure class="shot reveal"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/08-plugins.jpg" alt="Magnet plugins and skills" loading="lazy"><figcaption>Plugins and skills</figcaption></figure>
+<figure class="shot reveal delay1"><img src="https://raw.githubusercontent.com/beluuwuleo1/Magnet/main/.github/assets/showcase/10-local-models.jpg" alt="Magnet local models" loading="lazy"><figcaption>Local models</figcaption></figure>
+</div></div></section>
+<section class="final"><div class="wrap reveal"><div class="kicker">Your next idea is waiting</div><h2>Make room for<br><em>what's next.</em></h2><p>Free to start. Open source. Made for Android.</p><a class="btn" href="https://github.com/beluuwuleo1/Magnet/releases/latest"><span>Get Magnet</span><span class="arrow">↗</span></a></div></section>
 </main>
-<footer class="wrap footer"><a class="brand" href="#"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 7v15a10 10 0 0 0 20 0V7" stroke="#9bd8bd" stroke-width="7"/><path d="M10 7v8M30 7v8" stroke="#d8e8dd" stroke-width="7"/></svg>magnet.</a><span>BUILT FOR ANDROID · OPEN SOURCE UNDER MIT</span><a href="https://github.com/beluuwuleo1/Magnet">GITHUB ↗</a></footer>
+<footer class="wrap footer"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 7v14a12 12 0 0 0 24 0V7" stroke="#B9F4D2" stroke-width="7"/><path d="M8 7v7" stroke="#F17D69" stroke-width="7"/><path d="M32 7v7" stroke="#B9F4D2" stroke-width="7"/></svg>magnet.</a><span>Built for Android · Open source under MIT</span><div class="footer-links"><a href="https://github.com/beluuwuleo1/Magnet">GitHub ↗</a><a href="https://github.com/beluuwuleo1/Magnet/releases/latest">Releases ↗</a></div></footer>
 <script>
-  const items=document.querySelectorAll('.reveal');
-  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
-    items.forEach(item=>observer.observe(item));
-  }else{items.forEach(item=>item.classList.add('visible'))}
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObserver.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+if(reduceMotion)document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+const magnetic=document.querySelector('.magnetic');
+if(magnetic&&matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+ const inner=magnetic;let mx=0,my=0,raf=0,active=false;
+ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const r=magnetic.getBoundingClientRect(),dx=mx-(r.left+r.width/2),dy=my-(r.top+r.height/2),inside=Math.abs(dx)<r.width/2+60&&Math.abs(dy)<r.height/2+60;inner.style.transition=inside?'transform .3s ease-out':'transform .6s ease-in-out';inner.style.transform=inside?'translate3d('+dx/8+'px,'+dy/8+'px,0)':'translate3d(0,0,0)'})},{passive:true});
+}
 </script>
-</body>
-</html>
+<script type="module">
+import * as THREE from 'three';
+const stage=document.getElementById('magnet-stage');
+const fallback=stage.querySelector('.stage-fallback');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer,scene,camera,rig,spin,raf=0,visible=true,dragging=false,lastX=0,lastY=0,vx=0,vy=0,last=0,mouseX=0,mouseY=0;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.15;
+ renderer.domElement.setAttribute('aria-hidden','true');
+ stage.prepend(renderer.domElement);
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(32,stage.clientWidth/stage.clientHeight,.1,100);
+ camera.position.set(0,.05,7.2);
+ scene.add(new THREE.AmbientLight(0xb8d6c2,.75));
+ const key=new THREE.DirectionalLight(0xe9fff0,3.2);key.position.set(-3,5,5);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x71b98c,2.7);rim.position.set(4,1,-4);scene.add(rim);
+ const warm=new THREE.PointLight(0xf17d69,18,9);warm.position.set(-2,2,3);scene.add(warm);
+ const cool=new THREE.PointLight(0x9ae9c0,20,10);cool.position.set(2,-1,3);scene.add(cool);
+ rig=new THREE.Group();spin=new THREE.Group();rig.add(spin);scene.add(rig);
+ // A custom extruded U-shaped body: actual 3D geometry, bevelled edges and metallic PBR shading.
+ const shape=new THREE.Shape();
+ shape.moveTo(-1.18,1.35);shape.lineTo(-1.18,-.08);
+ shape.bezierCurveTo(-1.18,-.86,-.64,-1.34,0,-1.34);
+ shape.bezierCurveTo(.64,-1.34,1.18,-.86,1.18,-.08);
+ shape.lineTo(1.18,1.35);shape.lineTo(.57,1.35);shape.lineTo(.57,-.06);
+ shape.bezierCurveTo(.57,-.49,.28,-.72,0,-.72);
+ shape.bezierCurveTo(-.28,-.72,-.57,-.49,-.57,-.06);
+ shape.lineTo(-.57,1.35);shape.closePath();
+ const bodyGeo=new THREE.ExtrudeGeometry(shape,{depth:.62,bevelEnabled:true,bevelSegments:6,steps:1,bevelSize:.075,bevelThickness:.075,curveSegments:24});
+ bodyGeo.computeVertexNormals();
+ const bodyMat=new THREE.MeshPhysicalMaterial({color:0x354139,metalness:.88,roughness:.2,clearcoat:1,clearcoatRoughness:.12});
+ const body=new THREE.Mesh(bodyGeo,bodyMat);body.position.z=-.31;spin.add(body);
+ // Coloured pole shoes on the two ends.
+ function pole(x,color){
+  const g=new THREE.BoxGeometry(.64,.25,.73,4,2,3);
+  const m=new THREE.MeshPhysicalMaterial({color,metalness:.62,roughness:.22,clearcoat:1,clearcoatRoughness:.1});
+  const o=new THREE.Mesh(g,m);o.position.set(x,1.37,0);spin.add(o);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.58,.035,.67),new THREE.MeshStandardMaterial({color:0xf4fff7,metalness:.7,roughness:.18}));
+  edge.position.set(x,1.235,0);spin.add(edge);
+ }
+ pole(-.88,0xf17d69);pole(.88,0xb9f4d2);
+ // Fine inset seams along the front face.
+ const seamMat=new THREE.MeshBasicMaterial({color:0xd3f1dc,transparent:true,opacity:.26});
+ for(const x of [-.88,.88]){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(.018,1.12,.012),seamMat);line.position.set(x,.65,.405);spin.add(line);
+ }
+ // Magnetic field arcs wrap from one pole to the other, with metallic green filaments.
+ const fieldMat=new THREE.MeshStandardMaterial({color:0x8fddb0,metalness:.55,roughness:.28,transparent:true,opacity:.46});
+ for(let i=0;i<9;i++){
+  const spread=(i-4)*.16;
+  const curve=new THREE.CubicBezierCurve3(
+   new THREE.Vector3(-.88,1.53,spread),
+   new THREE.Vector3(-1.8,2.8,spread*1.65),
+   new THREE.Vector3(1.8,2.8,spread*1.65),
+   new THREE.Vector3(.88,1.53,spread)
+  );
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,80,.008+(4-Math.abs(i-4))*.001,5,false),fieldMat);
+  spin.add(tube);
+ }
+ // A restrained particle field around the object.
+ const count=850,positions=new Float32Array(count*3),sizes=new Float32Array(count);
+ for(let i=0;i<count;i++){
+  const r=2.0+Math.random()*1.4,a=Math.random()*Math.PI*2;
+  positions[i*3]=Math.cos(a)*r;
+  positions[i*3+1]=(Math.random()-.5)*4.4;
+  positions[i*3+2]=(Math.random()-.5)*2.2;
+  sizes[i]=Math.random();
+ }
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(positions,3));pg.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+ const pm=new THREE.PointsMaterial({color:0xa7e8bd,size:.018,transparent:true,opacity:.58,depthWrite:false});
+ const dust=new THREE.Points(pg,pm);rig.add(dust);
+ // Small luminous beads travel around the field.
+ const beads=new THREE.Group();rig.add(beads);
+ const beadGeo=new THREE.SphereGeometry(.027,12,12);
+ for(let i=0;i<13;i++){
+  const mat=new THREE.MeshBasicMaterial({color:i%3===0?0xf17d69:0xc9f7d9});
+  const bead=new THREE.Mesh(beadGeo,mat);bead.userData={phase:i/13*Math.PI*2};beads.add(bead);
+ }
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=w<600?8.1:7.2;camera.updateProjectionMatrix();wake()};
+ new ResizeObserver(resize).observe(stage);
+ const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)wake();else{cancelAnimationFrame(raf);raf=0}});io.observe(stage);
+ const wake=()=>{if(!raf&&visible){last=performance.now();raf=requestAnimationFrame(draw)}};
+ function draw(now){
+  raf=0;const dt=Math.min(.04,(now-last)/1000||0);last=now;
+  if(!reduce){
+   if(!dragging){spin.rotation.y+=vx*dt;spin.rotation.x+=vy*dt;vx*=Math.exp(-3.1*dt);vy*=Math.exp(-3.1*dt);if(Math.abs(vx)<.002)vx=0;if(Math.abs(vy)<.002)vy=0}
+   rig.rotation.y+=(mouseX*.16-rig.rotation.y)*(1-Math.exp(-dt*2.6));
+   rig.rotation.x+=(-mouseY*.08-rig.rotation.x)*(1-Math.exp(-dt*2.6));
+   rig.position.y=Math.sin(now*.00055)*.055;
+   body.rotation.y=Math.sin(now*.00035)*.035;
+   beads.children.forEach((b,i)=>{const t=now*.00035+b.userData.phase;b.position.set(Math.cos(t)*1.58,1.45+Math.sin(t)*.9,Math.sin(t*1.4)*.52)});
+   dust.rotation.y+=dt*.025;
+  }
+  renderer.render(scene,camera);
+  if(visible&&!reduce)raf=requestAnimationFrame(draw);
+ }
+ stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;dragging=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);});
+ stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mouseX=((e.clientX-r.left)/r.width-.5)*2;mouseY=((e.clientY-r.top)/r.height-.5)*2;if(dragging){const dx=e.clientX-lastX,dy=e.clientY-lastY;spin.rotation.y+=dx*.008;spin.rotation.x+=dy*.006;vx=dx*.018;vy=dy*.014;lastX=e.clientX;lastY=e.clientY;}});
+ const end=()=>{dragging=false};stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);stage.addEventListener('lostpointercapture',end);
+ stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')spin.rotation.y-=.15;if(e.key==='ArrowRight')spin.rotation.y+=.15;if(e.key==='ArrowUp')spin.rotation.x-=.12;if(e.key==='ArrowDown')spin.rotation.x+=.12;wake()});
+ stage.addEventListener('pointerleave',()=>{mouseX=0;mouseY=0});
+ fallback.remove();stage.classList.add('ready');resize();wake();
+}catch(err){
+ console.warn('Magnet 3D scene unavailable; showing static fallback.',err);
+ if(renderer){renderer.dispose();renderer.domElement.remove()}
+ stage.classList.add('fallback');
+}
+</script>
+</body></html>
